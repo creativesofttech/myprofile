@@ -1,0 +1,30 @@
+# Fallback for shared hosts whose document root is the project directory.
+# All application requests and assets must be served through public/.
+Options -Indexes
+
+<IfModule mod_negotiation.c>
+    Options -MultiViews
+</IfModule>
+
+# Never expose the source tree if URL rewriting is unavailable.
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Protect hidden files, including .env, .git and nested dotfiles.
+    RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,L,NC]
+
+    # Allow existing certificate validation files at the document root.
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^\.well-known/acme-challenge/[A-Za-z0-9_-]+$ - [L]
+
+    # Let public/.htaccess handle requests already rewritten into public/.
+    RewriteRule ^public(?:/|$) - [L]
+
+    # Deliberately do not bypass existing root files or directories:
+    # /composer.json and /vendor/... must never serve project files.
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
