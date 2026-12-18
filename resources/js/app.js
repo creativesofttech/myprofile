@@ -7,8 +7,47 @@ import RichTextEditor from './components/RichTextEditor.vue';
 const appRoot = document.getElementById('app');
 
 if (appRoot) {
-    createApp(App).mount('#app');
+    let portfolioPayload = {};
+
+    try {
+        portfolioPayload = JSON.parse(appRoot.dataset.portfolio || '{}');
+    } catch {
+        portfolioPayload = {};
+    }
+
+    createApp(App, {
+        currentPage: portfolioPayload.currentPage || 'about',
+        profile: portfolioPayload.profile || {},
+        featuredSkills: Array.isArray(portfolioPayload.featuredSkills) ? portfolioPayload.featuredSkills : [],
+        skillGroups: Array.isArray(portfolioPayload.skillGroups) ? portfolioPayload.skillGroups : [],
+        featuredProjects: Array.isArray(portfolioPayload.featuredProjects) ? portfolioPayload.featuredProjects : [],
+        projects: Array.isArray(portfolioPayload.projects) ? portfolioPayload.projects : [],
+        experiences: Array.isArray(portfolioPayload.experiences) ? portfolioPayload.experiences : [],
+        education: Array.isArray(portfolioPayload.education) ? portfolioPayload.education : [],
+    }).mount('#app');
 }
+
+document.querySelectorAll('input[data-switch-toggle]').forEach((toggle) => {
+    const container = toggle.closest('label');
+    const track = container?.querySelector('[data-switch-track]');
+    const knob = container?.querySelector('[data-switch-knob]');
+    const label = container?.querySelector('[data-switch-label]');
+
+    const syncSwitch = () => {
+        if (!track || !knob || !label) {
+            return;
+        }
+
+        label.textContent = toggle.checked ? 'ON' : 'OFF';
+        track.classList.toggle('bg-[#5b4ef8]', toggle.checked);
+        track.classList.toggle('bg-[#3a4053]', !toggle.checked);
+        knob.classList.toggle('left-[42px]', toggle.checked);
+        knob.classList.toggle('left-[4px]', !toggle.checked);
+    };
+
+    toggle.addEventListener('change', syncSwitch);
+    syncSwitch();
+});
 
 document.querySelectorAll('[data-rich-text-root]').forEach((element) => {
     createApp(RichTextEditor, {

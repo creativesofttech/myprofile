@@ -71,6 +71,7 @@ class ProjectController extends Controller
             'tech_stack' => ['required', 'array', 'min:1'],
             'tech_stack.*' => ['required', 'string', 'max:80'],
             'is_active' => ['nullable', 'boolean'],
+            'featured' => ['nullable', 'boolean'],
         ]);
     }
 
@@ -99,6 +100,7 @@ class ProjectController extends Controller
         }
 
         $validated['is_active'] = $request->boolean('is_active');
+        $validated['featured'] = $request->boolean('featured');
 
         unset($validated['client_logo'], $validated['featured_image']);
 

@@ -1,0 +1,155 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Experience;
+use App\Models\Profile;
+use App\Models\Project;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class PublicPortfolioRoutesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_all_public_tab_routes_return_successful_responses_with_correct_page_context(): void
+    {
+        $routes = [
+            ['route' => 'home', 'page' => 'about', 'title' => 'Rukhumuddin Profile'],
+            ['route' => 'experience', 'page' => 'experience', 'title' => 'Experience — Rukhumuddin Profile'],
+            ['route' => 'education', 'page' => 'education', 'title' => 'Education — Rukhumuddin Profile'],
+            ['route' => 'projects', 'page' => 'projects', 'title' => 'Projects — Rukhumuddin Profile'],
+            ['route' => 'contact', 'page' => 'contact', 'title' => 'Contact — Rukhumuddin Profile'],
+        ];
+
+        foreach ($routes as $entry) {
+            $response = $this->get(route($entry['route']));
+
+            $response->assertOk();
+            $response->assertViewIs('welcome');
+            $response->assertViewHas('pageTitle', $entry['title']);
+            $response->assertViewHas('portfolioPayload', fn (array $payload): bool => $payload['currentPage'] === $entry['page']);
+        }
+    }
+
+    public function test_experience_route_returns_experiences_sorted_newest_first_without_ctc(): void
+    {
+        Experience::query()->create([
+            'company_name' => 'Older Company',
+            'city' => 'Hyderabad',
+            'state' => 'Telangana',
+            'worked_from_month' => 'March',
+            'worked_from_year' => 2020,
+            'worked_to_month' => 'December',
+            'worked_to_year' => 2021,
+            'is_present' => false,
+            'designation' => 'Backend Developer',
+            'roles_and_responsibilities' => '<p>Built APIs</p>',
+            'ctc' => '10 LPA',
+        ]);
+
+        Experience::query()->create([
+            'company_name' => 'Current Company',
+            'city' => 'Hyderabad',
+            'state' => 'Telangana',
+            'worked_from_month' => 'January',
+            'worked_from_year' => 2024,
+            'worked_to_month' => null,
+            'worked_to_year' => null,
+            'is_present' => true,
+            'designation' => 'Lead Full Stack Developer',
+            'roles_and_responsibilities' => '<p>Led architecture</p>',
+            'ctc' => '25 LPA',
+        ]);
+
+        $response = $this->get(route('experience'));
+
+        $response->assertOk();
+        $response->assertViewHas('portfolioPayload', function (array $payload): bool {
+            $experiences = $payload['experiences'];
+
+            return count($experiences) === 2
+                && $experiences[0]['company_name'] === 'Current Company'
+                && $experiences[0]['period'] === 'January 2024 - Present'
+                && ! array_key_exists('ctc', $experiences[0])
+                && $experiences[1]['company_name'] === 'Older Company'
+                && $experiences[1]['period'] === 'March 2020 - December 2021';
+        });
+    }
+
+    public function test_projects_route_includes_all_active_projects_and_excludes_inactive_ones(): void
+    {
+        Project::query()->create([
+            'project_title' => 'Featured Active',
+            'url' => 'https://featured.example.com',
+            'client' => 'Client A',
+            'featured_image_path' => 'projects/featured-images/a.webp',
+            'tech_stack' => ['Laravel'],
+            'is_active' => true,
+            'featured' => true,
+        ]);
+
+        Project::query()->create([
+            'project_title' => 'Standard Active',
+            'url' => 'https://standard.example.com',
+            'client' => 'Client B',
+            'featured_image_path' => 'projects/featured-images/b.webp',
+            'tech_stack' => ['Vue'],
+            'is_active' => true,
+            'featured' => false,
+        ]);
+
+        Project::query()->create([
+            'project_title' => 'Hidden Inactive',
+            'url' => 'https://hidden.example.com',
+            'client' => 'Client C',
+            'featured_image_path' => 'projects/featured-images/c.webp',
+            'tech_stack' => ['PHP'],
+            'is_active' => false,
+            'featured' => true,
+        ]);
+
+        $response = $this->get(route('projects'));
+
+        $response->assertOk();
+        $response->assertViewHas('portfolioPayload', function (array $payload): bool {
+            $titles = array_column($payload['projects'], 'title');
+
+            return count($titles) === 2
+                && in_array('Featured Active', $titles, true)
+                && in_array('Standard Active', $titles, true)
+                && ! in_array('Hidden Inactive', $titles, true);
+        });
+    }
+
+    public function test_contact_route_includes_profile_contact_details(): void
+    {
+        $user = User::factory()->create();
+
+        Profile::query()->create([
+            'user_id' => $user->id,
+            'first_name' => 'Rukhumuddin',
+            'last_name' => 'Mohammed',
+            'personal_email' => 'personal@example.com',
+            'professional_email' => 'work@example.com',
+            'phone_number' => '+91 90000 00000',
+            'city' => 'Hyderabad',
+            'state' => 'Telangana',
+            'country' => 'INDIA',
+            'github_account' => 'https://github.com/example',
+        ]);
+
+        $response = $this->get(route('contact'));
+
+        $response->assertOk();
+        $response->assertViewHas('portfolioPayload', function (array $payload): bool {
+            return $payload['currentPage'] === 'contact'
+                && $payload['profile']['full_name'] === 'Rukhumuddin Mohammed'
+                && $payload['profile']['initial'] === 'R'
+                && $payload['profile']['personal_email'] === 'personal@example.com'
+                && $payload['profile']['professional_email'] === 'work@example.com'
+                && $payload['profile']['github_account'] === 'https://github.com/example';
+        });
+    }
+}

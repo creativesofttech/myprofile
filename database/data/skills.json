@@ -1,0 +1,191 @@
+[
+    {
+        "id": 1,
+        "name": "Laravel",
+        "category": "backend",
+        "proficiency": 92,
+        "is_featured": true,
+        "is_active": true,
+        "sort_order": 1
+    },
+    {
+        "id": 2,
+        "name": "PHP",
+        "category": "backend",
+        "proficiency": 92,
+        "is_featured": false,
+        "is_active": true,
+        "sort_order": 2
+    },
+    {
+        "id": 3,
+        "name": "Express.js",
+        "category": "backend",
+        "proficiency": 80,
+        "is_featured": false,
+        "is_active": true,
+        "sort_order": 3
+    },
+    {
+        "id": 4,
+        "name": "REST APIs",
+        "category": "backend",
+        "proficiency": 90,
+        "is_featured": false,
+        "is_active": true,
+        "sort_order": 4
+    },
+    {
+        "id": 5,
+        "name": "API Integrations",
+        "category": "backend",
+        "proficiency": 88,
+        "is_featured": false,
+        "is_active": true,
+        "sort_order": 5
+    },
+    {
+        "id": 6,
+        "name": "JavaScript",
+        "category": "frontend",
+        "proficiency": 90,
+        "is_featured": true,
+        "is_active": true,
+        "sort_order": 1
+    },
+    {
+        "id": 7,
+        "name": "Vue.js",
+        "category": "frontend",
+        "proficiency": 90,
+        "is_featured": true,
+        "is_active": true,
+        "sort_order": 2
+    },
+    {
+        "id": 8,
+        "name": "Nuxt.js",
+        "category": "frontend",
+        "proficiency": 85,
+        "is_featured": false,
+        "is_active": true,
+        "sort_order": 3
+    },
+    {
+        "id": 9,
+        "name": "TypeScript",
+        "category": "frontend",
+        "proficiency": 85,
+        "is_featured": true,
+        "is_active": true,
+        "sort_order": 4
+    },
+    {
+        "id": 10,
+        "name": "Tailwind CSS",
+        "category": "frontend",
+        "proficiency": 90,
+        "is_featured": true,
+        "is_active": true,
+        "sort_order": 5
+    },
+    {
+        "id": 11,
+        "name": "HTML5",
+        "category": "frontend",
+        "proficiency": 95,
+        "is_featured": false,
+        "is_active": true,
+        "sort_order": 6
+    },
+    {
+        "id": 12,
+        "name": "CSS3",
+        "category": "frontend",
+        "proficiency": 90,
+        "is_featured": false,
+        "is_active": true,
+        "sort_order": 7
+    },
+    {
+        "id": 13,
+        "name": "UI/UX Collaboration",
+        "category": "frontend",
+        "proficiency": 85,
+        "is_featured": false,
+        "is_active": true,
+        "sort_order": 8
+    },
+    {
+        "id": 14,
+        "name": "MySQL",
+        "category": "database",
+        "proficiency": 88,
+        "is_featured": true,
+        "is_active": true,
+        "sort_order": 1
+    },
+    {
+        "id": 15,
+        "name": "Database Design",
+        "category": "database",
+        "proficiency": 88,
+        "is_featured": false,
+        "is_active": true,
+        "sort_order": 2
+    },
+    {
+        "id": 16,
+        "name": "Firebase",
+        "category": "database",
+        "proficiency": 80,
+        "is_featured": false,
+        "is_active": true,
+        "sort_order": 3
+    },
+    {
+        "id": 17,
+        "name": "AI Integrations & LLMs",
+        "category": "ai",
+        "proficiency": 82,
+        "is_featured": false,
+        "is_active": true,
+        "sort_order": 1
+    },
+    {
+        "id": 18,
+        "name": "Prompt Engineering",
+        "category": "ai",
+        "proficiency": 85,
+        "is_featured": false,
+        "is_active": true,
+        "sort_order": 2
+    },
+    {
+        "id": 21,
+        "name": "Vibe Coding",
+        "category": "ai",
+        "proficiency": 90,
+        "is_featured": false,
+        "is_active": true,
+        "sort_order": 3
+    },
+    {
+        "id": 19,
+        "name": "Git",
+        "category": "tools",
+        "proficiency": 88,
+        "is_featured": false,
+        "is_active": true,
+        "sort_order": 1
+    },
+    {
+        "id": 20,
+        "name": "WordPress",
+        "category": "tools",
+        "proficiency": 85,
+        "is_featured": false,
+        "is_active": true,
+        "sort_order": 2
+    }
+]

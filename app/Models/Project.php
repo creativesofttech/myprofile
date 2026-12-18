@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
     'featured_image_path',
     'tech_stack',
     'is_active',
+    'featured',
 ])]
 class Project extends Model
 {
@@ -22,6 +23,7 @@ class Project extends Model
         return [
             'tech_stack' => AsArrayObject::class,
             'is_active' => 'boolean',
+            'featured' => 'boolean',
         ];
     }
 }

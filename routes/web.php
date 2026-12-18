@@ -3,14 +3,19 @@
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EducationController;
 use App\Http\Controllers\ExperienceController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\SkillsController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', [HomeController::class, 'about'])->name('home');
+Route::get('/experience', [HomeController::class, 'experience'])->name('experience');
+Route::get('/education', [HomeController::class, 'education'])->name('education');
+Route::get('/projects', [HomeController::class, 'projects'])->name('projects');
+Route::get('/contact', [HomeController::class, 'contact'])->name('contact');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
@@ -46,8 +51,46 @@ Route::middleware('auth')->group(function () {
         ->name('admin.experiences.index');
     Route::get('/admin/experiences/create', [ExperienceController::class, 'create'])
         ->name('admin.experiences.create');
+    Route::get('/admin/experiences/{experience}/edit', [ExperienceController::class, 'edit'])
+        ->name('admin.experiences.edit');
     Route::post('/admin/experiences', [ExperienceController::class, 'store'])
         ->name('admin.experiences.store');
+    Route::put('/admin/experiences/{experience}', [ExperienceController::class, 'update'])
+        ->name('admin.experiences.update');
+    Route::delete('/admin/experiences/{experience}', [ExperienceController::class, 'destroy'])
+        ->name('admin.experiences.destroy');
+
+    Route::get('/admin/education', [EducationController::class, 'index'])
+        ->name('admin.education.index');
+    Route::get('/admin/education/create', [EducationController::class, 'create'])
+        ->name('admin.education.create');
+    Route::get('/admin/education/{id}/edit', [EducationController::class, 'edit'])
+        ->whereNumber('id')
+        ->name('admin.education.edit');
+    Route::post('/admin/education', [EducationController::class, 'store'])
+        ->name('admin.education.store');
+    Route::put('/admin/education/{id}', [EducationController::class, 'update'])
+        ->whereNumber('id')
+        ->name('admin.education.update');
+    Route::delete('/admin/education/{id}', [EducationController::class, 'destroy'])
+        ->whereNumber('id')
+        ->name('admin.education.destroy');
+
+    Route::get('/admin/skills', [SkillsController::class, 'index'])
+        ->name('admin.skills.index');
+    Route::get('/admin/skills/create', [SkillsController::class, 'create'])
+        ->name('admin.skills.create');
+    Route::get('/admin/skills/{id}/edit', [SkillsController::class, 'edit'])
+        ->whereNumber('id')
+        ->name('admin.skills.edit');
+    Route::post('/admin/skills', [SkillsController::class, 'store'])
+        ->name('admin.skills.store');
+    Route::put('/admin/skills/{id}', [SkillsController::class, 'update'])
+        ->whereNumber('id')
+        ->name('admin.skills.update');
+    Route::delete('/admin/skills/{id}', [SkillsController::class, 'destroy'])
+        ->whereNumber('id')
+        ->name('admin.skills.destroy');
 
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 

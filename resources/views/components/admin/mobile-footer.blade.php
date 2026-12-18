@@ -6,7 +6,7 @@
     $items = [
         ['key' => 'about', 'label' => 'About', 'icon' => 'home', 'href' => route('dashboard')],
         ['key' => 'experience', 'label' => 'Experience', 'icon' => 'briefcase', 'href' => route('admin.experiences.index')],
-        ['key' => 'education', 'label' => 'Education', 'icon' => 'school', 'href' => '#'],
+        ['key' => 'education', 'label' => 'Education', 'icon' => 'school', 'href' => route('admin.education.index')],
         ['key' => 'projects', 'label' => 'Projects', 'icon' => 'puzzle', 'href' => route('admin.projects.index')],
         ['key' => 'contact', 'label' => 'Contact', 'icon' => 'mail', 'href' => '#'],
     ];

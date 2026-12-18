@@ -66,6 +66,7 @@ class ProjectManagementTest extends TestCase
             'featured_image' => UploadedFile::fake()->image('featured.png', 1200, 800),
             'tech_stack' => ['Laravel', 'Vue', 'daisyUI'],
             'is_active' => '1',
+            'featured' => '1',
         ]);
 
         $response->assertRedirect(route('admin.projects.index'));
@@ -75,6 +76,7 @@ class ProjectManagementTest extends TestCase
         $this->assertNotNull($project);
         $this->assertSame('Portfolio Platform', $project->project_title);
         $this->assertTrue($project->is_active);
+        $this->assertTrue($project->featured);
         $this->assertSame(['Laravel', 'Vue', 'daisyUI'], $project->tech_stack->getArrayCopy());
         $this->assertStringEndsWith('.webp', $project->featured_image_path);
         $this->assertStringEndsWith('.webp', $project->client_logo_path);
@@ -108,6 +110,7 @@ class ProjectManagementTest extends TestCase
             'featured_image' => UploadedFile::fake()->image('featured.png', 1200, 800),
             'tech_stack' => ['Laravel', 'Vue', 'Tailwind'],
             'is_active' => '1',
+            'featured' => '1',
         ]);
 
         $response->assertRedirect(route('admin.projects.index'));
@@ -117,6 +120,7 @@ class ProjectManagementTest extends TestCase
         $this->assertSame('Updated Title', $project->project_title);
         $this->assertSame('Updated Client', $project->client);
         $this->assertTrue($project->is_active);
+        $this->assertTrue($project->featured);
         $this->assertSame(['Laravel', 'Vue', 'Tailwind'], $project->tech_stack->getArrayCopy());
         $this->assertStringEndsWith('.webp', $project->featured_image_path);
         $this->assertStringEndsWith('.webp', $project->client_logo_path);
@@ -124,5 +128,49 @@ class ProjectManagementTest extends TestCase
         Storage::disk('public')->assertExists($project->client_logo_path);
         Storage::disk('public')->assertMissing('projects/featured-images/old-featured.webp');
         Storage::disk('public')->assertMissing('projects/client-logos/old-logo.webp');
+    }
+
+    public function test_home_page_receives_only_active_featured_projects(): void
+    {
+        $featuredActive = Project::query()->create([
+            'project_title' => 'Featured Active Project',
+            'url' => 'https://featured.example.com',
+            'client' => 'Featured Client',
+            'featured_image_path' => 'projects/featured-images/featured.webp',
+            'tech_stack' => ['Laravel', 'Vue'],
+            'is_active' => true,
+            'featured' => true,
+        ]);
+
+        Project::query()->create([
+            'project_title' => 'Non Featured Project',
+            'url' => 'https://regular.example.com',
+            'client' => 'Regular Client',
+            'featured_image_path' => 'projects/featured-images/regular.webp',
+            'tech_stack' => ['PHP'],
+            'is_active' => true,
+            'featured' => false,
+        ]);
+
+        Project::query()->create([
+            'project_title' => 'Featured Inactive Project',
+            'url' => 'https://inactive.example.com',
+            'client' => 'Inactive Client',
+            'featured_image_path' => 'projects/featured-images/inactive.webp',
+            'tech_stack' => ['Tailwind'],
+            'is_active' => false,
+            'featured' => true,
+        ]);
+
+        $response = $this->get(route('home'));
+
+        $response->assertOk();
+        $response->assertViewHas('featuredProjects', function (array $projects) use ($featuredActive): bool {
+            return count($projects) === 1
+                && $projects[0]['id'] === $featuredActive->id
+                && $projects[0]['title'] === 'Featured Active Project'
+                && $projects[0]['client'] === 'Featured Client'
+                && $projects[0]['tech_stack'] === ['Laravel', 'Vue'];
+        });
     }
 }

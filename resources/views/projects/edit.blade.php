@@ -48,22 +48,22 @@
                             </div>
                         </div>
 
-                        <div class="rounded-[26px] border border-white/6 bg-white/[0.03] p-5">
-                            <div class="flex items-center justify-between gap-4">
-                                <div>
-                                    <h3 class="text-[18px] font-semibold text-white">Visibility</h3>
-                                    <p class="mt-2 text-[14px] leading-[1.6] text-white/55">Control whether this project is shown as active in the admin area.</p>
-                                </div>
-                                <label for="is_active_toggle" class="inline-flex cursor-pointer items-center gap-4">
-                                    <input type="hidden" name="is_active" value="0">
-                                    <input id="is_active_toggle" type="checkbox" name="is_active" value="1" class="sr-only" {{ old('is_active', $project->is_active) ? 'checked' : '' }}>
-                                    <span id="is-active-toggle-track" class="relative inline-flex h-[34px] w-[72px] shrink-0 rounded-full border border-white/10 bg-[#3a4053] transition duration-200">
-                                        <span id="is-active-toggle-knob" class="absolute left-[4px] top-1/2 h-[26px] w-[26px] -translate-y-1/2 rounded-full bg-white shadow-[0_8px_18px_rgba(0,0,0,0.22)] transition-all duration-200"></span>
-                                    </span>
-                                    <span class="min-w-[28px] text-[11px] font-semibold uppercase tracking-[0.16em] text-white/82" id="is-active-toggle-label">
-                                        {{ old('is_active', $project->is_active) ? 'ON' : 'OFF' }}
-                                    </span>
-                                </label>
+                        <div class="space-y-5 rounded-[26px] border border-white/6 bg-white/[0.03] p-5">
+                            <x-admin.switch-toggle
+                                id="is_active_toggle"
+                                name="is_active"
+                                title="Visibility"
+                                description="Control whether this project is shown as active in the admin area."
+                                :checked="(bool) old('is_active', $project->is_active)"
+                            />
+                            <div class="border-t border-white/6 pt-5">
+                                <x-admin.switch-toggle
+                                    id="featured_toggle"
+                                    name="featured"
+                                    title="Featured"
+                                    description="Highlight this active project in the Featured Projects section on the public profile."
+                                    :checked="(bool) old('featured', $project->featured)"
+                                />
                             </div>
                         </div>
                     </aside>
@@ -262,29 +262,9 @@
                 bindRemoveButtons();
             });
 
-            const activeToggle = document.getElementById('is_active_toggle');
-            const activeToggleLabel = document.getElementById('is-active-toggle-label');
-            const activeToggleTrack = document.getElementById('is-active-toggle-track');
-            const activeToggleKnob = document.getElementById('is-active-toggle-knob');
-
-            const refreshToggleLabel = () => {
-                if (!activeToggle || !activeToggleLabel || !activeToggleTrack || !activeToggleKnob) {
-                    return;
-                }
-
-                activeToggleLabel.textContent = activeToggle.checked ? 'ON' : 'OFF';
-                activeToggleTrack.classList.toggle('bg-[#5b4ef8]', activeToggle.checked);
-                activeToggleTrack.classList.toggle('bg-[#3a4053]', !activeToggle.checked);
-                activeToggleKnob.classList.toggle('left-[42px]', activeToggle.checked);
-                activeToggleKnob.classList.toggle('left-[4px]', !activeToggle.checked);
-            };
-
-            activeToggle?.addEventListener('change', refreshToggleLabel);
-
             bindRemoveButtons();
             refreshTextPreview();
             refreshTechPreview();
-            refreshToggleLabel();
         })();
     </script>
 </x-layouts.admin>

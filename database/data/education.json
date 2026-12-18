@@ -1,0 +1,32 @@
+[
+    {
+        "id": 1,
+        "degree": "Bachelor of Technology",
+        "institution": "JBIET",
+        "location": "Moinabad",
+        "start_year": 2009,
+        "end_year": 2013,
+        "description": "CSE",
+        "is_active": true
+    },
+    {
+        "id": 2,
+        "degree": "Intermediate (MPC)",
+        "institution": "Narayana Junior College",
+        "location": "Hyderabad",
+        "start_year": 2007,
+        "end_year": 2009,
+        "description": null,
+        "is_active": true
+    },
+    {
+        "id": 3,
+        "degree": "SSC",
+        "institution": "Divyanjali High School",
+        "location": "Hyderabad",
+        "start_year": null,
+        "end_year": 2007,
+        "description": null,
+        "is_active": true
+    }
+]

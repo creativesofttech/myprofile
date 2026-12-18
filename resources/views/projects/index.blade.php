@@ -59,9 +59,16 @@
                                                 <p class="truncate text-[14px] text-white/58">{{ $project->client }}</p>
                                             </div>
                                         </div>
-                                        <span class="{{ $project->is_active ? 'bg-[#173922] text-[#79df99]' : 'bg-[#3b2a2a] text-[#ff9a9a]' }} inline-flex shrink-0 rounded-full px-3 py-1.5 text-[12px] font-medium">
-                                            {{ $project->is_active ? 'Active' : 'Inactive' }}
-                                        </span>
+                                        <div class="flex shrink-0 items-center gap-2">
+                                            @if ($project->featured)
+                                                <span class="inline-flex rounded-full border border-[#5d66ff]/35 bg-[#232a5c] px-3 py-1.5 text-[12px] font-medium text-[#a3abff]">
+                                                    Featured
+                                                </span>
+                                            @endif
+                                            <span class="{{ $project->is_active ? 'bg-[#173922] text-[#79df99]' : 'bg-[#3b2a2a] text-[#ff9a9a]' }} inline-flex shrink-0 rounded-full px-3 py-1.5 text-[12px] font-medium">
+                                                {{ $project->is_active ? 'Active' : 'Inactive' }}
+                                            </span>
+                                        </div>
                                     </div>
 
                                     @if ($project->url)
