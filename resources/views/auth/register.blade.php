@@ -1,6 +1,6 @@
 <x-layouts.app title="Register">
     <div class="hero min-h-screen px-4">
-        <div class="card w-full max-w-lg bg-base-100 shadow-2xl">
+        <div class="card w-full max-w-lg bg-base-100 shadow-2xl" data-autofill="dark">
             <div class="card-body">
                 <h1 class="card-title text-3xl">Create account</h1>
                 <p class="text-sm text-base-content/70">New users are assigned the Contributor role by default.</p>

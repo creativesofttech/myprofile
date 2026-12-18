@@ -43,6 +43,8 @@ Route::middleware('auth')->group(function () {
         ->name('admin.profile.edit');
     Route::put('/admin/profile', [ProfileController::class, 'update'])
         ->name('admin.profile.update');
+    Route::put('/admin/profile/password', [ProfileController::class, 'updatePassword'])
+        ->name('admin.profile.password.update');
 
     Route::get('/admin/projects', [ProjectController::class, 'index'])
         ->name('admin.projects.index');

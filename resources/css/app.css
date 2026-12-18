@@ -12,21 +12,41 @@
 }
 
 @layer base {
+    :root {
+        --autofill-bg: #ffffff;
+        --autofill-fg: #1d2946;
+    }
+
+    #admin-main,
+    [data-autofill='dark'] {
+        --autofill-bg: #1e2640;
+        --autofill-fg: #ffffff;
+    }
+
+    html[data-admin-theme='light'] #admin-main {
+        --autofill-bg: #ffffff;
+        --autofill-fg: #1d2946;
+    }
+
     html,
     body,
     #app {
         font-family: var(--font-sans);
     }
 
-    input,
-    textarea,
-    select {
+    #admin-main input,
+    #admin-main textarea,
+    #admin-main select,
+    [data-autofill='dark'] input,
+    [data-autofill='dark'] textarea,
+    [data-autofill='dark'] select {
         color-scheme: dark;
     }
 
     input:-webkit-autofill,
     input:-webkit-autofill:hover,
     input:-webkit-autofill:focus,
+    input:-webkit-autofill:active,
     input:autofill,
     textarea:-webkit-autofill,
     textarea:-webkit-autofill:hover,
@@ -35,13 +55,100 @@
     select:-webkit-autofill,
     select:-webkit-autofill:hover,
     select:-webkit-autofill:focus {
-        -webkit-text-fill-color: #ffffff !important;
-        color: #ffffff !important;
-        caret-color: #ffffff;
-        border: 1px solid rgba(93, 102, 255, 0.55) !important;
-        -webkit-box-shadow: 0 0 0 1000px #252b42 inset !important;
-        box-shadow: 0 0 0 1000px #252b42 inset !important;
-        background-color: #252b42 !important;
+        -webkit-text-fill-color: var(--autofill-fg) !important;
+        color: var(--autofill-fg) !important;
+        caret-color: var(--autofill-fg);
+        -webkit-box-shadow: 0 0 0 1000px var(--autofill-bg) inset !important;
+        box-shadow: 0 0 0 1000px var(--autofill-bg) inset !important;
+        background-color: var(--autofill-bg) !important;
         transition: background-color 9999s ease-in-out 0s;
     }
+}
+
+/* Admin Light Mode Overrides */
+html[data-admin-theme='light'] body {
+    background-color: #f3f5fb;
+    color: #18233f;
+}
+
+html[data-admin-theme='light'] #admin-shell {
+    background: #f3f5fb !important;
+}
+
+html[data-admin-theme='light'] #admin-sidebar {
+    background: #ffffff !important;
+    border-color: #e4e8f3 !important;
+}
+
+html[data-admin-theme='light'] #admin-sidebar .admin-logo-dark {
+    display: none;
+}
+
+html[data-admin-theme='light'] #admin-sidebar .admin-logo-light {
+    display: block;
+}
+
+html[data-admin-theme='light'] #admin-header {
+    background: rgba(255, 255, 255, 0.92);
+    border-color: #e4e8f3 !important;
+    backdrop-filter: blur(8px);
+}
+
+html[data-admin-theme='light'] #admin-main input,
+html[data-admin-theme='light'] #admin-main textarea,
+html[data-admin-theme='light'] #admin-main select {
+    color-scheme: light;
+}
+
+html[data-admin-theme='light'] #admin-shell :is(h1, h2, h3, h4, .text-white) {
+    color: #18233f;
+}
+
+html[data-admin-theme='light'] #admin-shell :is(.text-white\/92, .text-white\/90, .text-white\/88, .text-white\/85, .text-white\/82, .text-white\/80, .text-white\/78, .text-white\/75, .text-white\/74, .text-white\/72, .text-white\/70) {
+    color: #2c3856;
+}
+
+html[data-admin-theme='light'] #admin-shell :is(.text-white\/68, .text-white\/66, .text-white\/65, .text-white\/62, .text-white\/60, .text-white\/58, .text-white\/55, .text-white\/50, .text-white\/48, .text-white\/45, .text-white\/44, .text-white\/38, .text-white\/36, .text-white\/35) {
+    color: #64708c;
+}
+
+html[data-admin-theme='light'] #admin-sidebar a.bg-\[linear-gradient\(90deg\,\#5b46f9_0\%\,\#5a63ff_100\%\)\],
+html[data-admin-theme='light'] #admin-sidebar a.bg-\[linear-gradient\(90deg\,\#5b46f9_0\%\,\#5a63ff_100\%\)\] *,
+html[data-admin-theme='light'] #admin-shell button[class*='bg-[linear-gradient(90deg,#5a49f8'],
+html[data-admin-theme='light'] #admin-shell a[class*='bg-[linear-gradient(90deg,#5a49f8'],
+html[data-admin-theme='light'] #admin-shell div[class*='bg-[linear-gradient(135deg,'] {
+    color: #ffffff !important;
+}
+
+html[data-admin-theme='light'] #admin-main section[class*='rounded-'],
+html[data-admin-theme='light'] #admin-main article[class*='rounded-'],
+html[data-admin-theme='light'] #admin-main div[class*='rounded-[26px]'] {
+    background: #ffffff !important;
+    border-color: #e4e8f3 !important;
+    box-shadow: 0 10px 28px rgba(34, 49, 91, 0.06) !important;
+}
+
+html[data-admin-theme='light'] #admin-shell :is(input, textarea, select, [data-custom-select-button], [data-custom-select-panel]) {
+    background: #f8f9fd !important;
+    border-color: #dce2f0 !important;
+    color: #18233f !important;
+}
+
+html[data-admin-theme='light'] #admin-header #admin-theme-toggle,
+html[data-admin-theme='light'] #admin-header label {
+    background: #f4f6fc !important;
+    border-color: #e2e7f2 !important;
+    color: #2c3856 !important;
+}
+
+html[data-admin-theme='light'] #admin-sidebar .border-white\/6,
+html[data-admin-theme='light'] #admin-main .border-white\/6,
+html[data-admin-theme='light'] #admin-main .border-white\/8,
+html[data-admin-theme='light'] #admin-main .border-white\/10,
+html[data-admin-theme='light'] #admin-main .divide-white\/6 > :not(:last-child) {
+    border-color: #e7ebf5 !important;
+}
+
+html[data-admin-theme='light'] #admin-main .bg-\[\#10182d\] {
+    background-color: #ffffff !important;
 }

@@ -6,6 +6,7 @@ use App\Services\WebpImageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -80,5 +81,21 @@ class ProfileController extends Controller
         return redirect()
             ->route('admin.profile.edit')
             ->with('status', 'Profile updated successfully.');
+    }
+
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $validated = $request->validateWithBag('passwordUpdate', [
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'string', Password::defaults(), 'confirmed'],
+        ]);
+
+        $request->user()->update([
+            'password' => $validated['password'],
+        ]);
+
+        return redirect()
+            ->route('admin.profile.edit')
+            ->with('status', 'Password updated successfully.');
     }
 }

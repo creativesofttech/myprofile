@@ -33,9 +33,10 @@
 @endphp
 
 <aside id="admin-sidebar" class="group/sidebar fixed inset-y-0 left-0 z-40 flex w-[275px] flex-col border-r border-white/6 bg-[linear-gradient(180deg,#0c1428_0%,#0b1224_100%)] transition-all duration-300 lg:translate-x-0" data-collapsed="false">
-    <div class="flex h-[104px] items-center border-b border-white/6 px-8 group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:px-5">
+    <div class="flex h-[80px] items-center border-b border-white/6 px-7 group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:px-5">
         <a href="{{ route('dashboard') }}" class="flex items-center overflow-hidden">
-            <img src="/assests/images/mr-logo-light.png" alt="MR logo light" class="h-12 w-auto shrink-0 object-contain">
+            <img src="/assests/images/mr-logo-light.png" alt="MR logo light" class="admin-logo-dark h-10 w-auto shrink-0 object-contain">
+            <img src="/assests/images/mr-logo-dark.png" alt="MR logo dark" class="admin-logo-light hidden h-10 w-auto shrink-0 object-contain">
         </a>
     </div>
 

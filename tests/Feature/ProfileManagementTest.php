@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -65,5 +66,38 @@ class ProfileManagementTest extends TestCase
             ->get(route('admin.profile.edit'))
             ->assertOk()
             ->assertSee(asset('storage/'.$profile->avatar_path));
+    }
+
+    public function test_authenticated_user_can_update_password_with_valid_current_password(): void
+    {
+        $user = User::factory()->create([
+            'password' => 'old-password-123',
+        ]);
+
+        // Wrong current password should fail validation in passwordUpdate bag.
+        $this->actingAs($user)
+            ->from(route('admin.profile.edit'))
+            ->put(route('admin.profile.password.update'), [
+                'current_password' => 'wrong-password',
+                'password' => 'new-secret-password',
+                'password_confirmation' => 'new-secret-password',
+            ])
+            ->assertRedirect(route('admin.profile.edit'))
+            ->assertSessionHasErrorsIn('passwordUpdate', ['current_password']);
+
+        $this->assertTrue(Hash::check('old-password-123', $user->fresh()->password));
+
+        // Correct current password updates the password.
+        $this->actingAs($user)
+            ->from(route('admin.profile.edit'))
+            ->put(route('admin.profile.password.update'), [
+                'current_password' => 'old-password-123',
+                'password' => 'new-secret-password',
+                'password_confirmation' => 'new-secret-password',
+            ])
+            ->assertRedirect(route('admin.profile.edit'))
+            ->assertSessionHas('status', 'Password updated successfully.');
+
+        $this->assertTrue(Hash::check('new-secret-password', $user->fresh()->password));
     }
 }

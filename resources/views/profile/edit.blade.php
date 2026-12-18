@@ -65,6 +65,22 @@
                                 @error('resume')<p class="mt-2 text-[13px] text-[#ff8a8a]">{{ $message }}</p>@enderror
                             </div>
                         </div>
+
+                        <div class="rounded-[26px] border border-white/6 bg-white/[0.03] p-5">
+                            <h3 class="text-[18px] font-semibold text-white">Security</h3>
+                            <p class="mt-2 text-[14px] leading-[1.6] text-white/55">Update your admin login password.</p>
+                            <button
+                                type="button"
+                                id="open-password-modal"
+                                class="mt-5 inline-flex h-[48px] w-full items-center justify-center gap-2.5 rounded-[16px] border border-white/10 bg-white/[0.05] px-5 text-[14px] font-medium text-white transition hover:border-[#5d66ff] hover:bg-[#5c54ff]/18"
+                            >
+                                <svg viewBox="0 0 24 24" class="h-4.5 w-4.5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <rect x="5" y="10" width="14" height="10" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+                                    <path d="M8 10V8a4 4 0 1 1 8 0v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                                </svg>
+                                <span>Change Password</span>
+                            </button>
+                        </div>
                     </aside>
 
                     <div class="space-y-6">
@@ -186,28 +202,126 @@
         </section>
     </div>
 
+    <div
+        id="password-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="password-modal-title"
+        class="{{ $errors->passwordUpdate->any() ? 'flex' : 'hidden' }} fixed inset-0 z-50 items-center justify-center p-4"
+    >
+        <div id="password-modal-backdrop" class="fixed inset-0 bg-[#060b18]/75 backdrop-blur-xs"></div>
+
+        <div class="relative z-10 w-full max-w-[480px] rounded-[26px] border border-white/10 bg-[#141c31] p-6 shadow-[0_28px_70px_rgba(2,8,22,0.55)] sm:p-7">
+            <div class="flex items-start justify-between gap-4 border-b border-white/6 pb-4">
+                <div>
+                    <h3 id="password-modal-title" class="text-[20px] font-semibold text-white">Change Password</h3>
+                    <p class="mt-1 text-[14px] text-white/58">Enter your current password and choose a new one.</p>
+                </div>
+                <button
+                    type="button"
+                    id="close-password-modal"
+                    aria-label="Close modal"
+                    class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white/75 transition hover:bg-white/[0.08] hover:text-white"
+                >
+                    <svg viewBox="0 0 24 24" class="h-4.5 w-4.5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </div>
+
+            <form method="POST" action="{{ route('admin.profile.password.update') }}" class="mt-6 space-y-5">
+                @csrf
+                @method('PUT')
+
+                <div>
+                    <label for="current_password" class="mb-2 block text-[14px] font-medium text-white/82">Current Password</label>
+                    <input id="current_password" name="current_password" type="password" required autocomplete="current-password" class="{{ $inputClass }}" />
+                    @error('current_password', 'passwordUpdate')<p class="mt-2 text-[13px] text-[#ff8a8a]">{{ $message }}</p>@enderror
+                </div>
+
+                <div>
+                    <label for="new_password" class="mb-2 block text-[14px] font-medium text-white/82">New Password</label>
+                    <input id="new_password" name="password" type="password" required autocomplete="new-password" class="{{ $inputClass }}" />
+                    @error('password', 'passwordUpdate')<p class="mt-2 text-[13px] text-[#ff8a8a]">{{ $message }}</p>@enderror
+                </div>
+
+                <div>
+                    <label for="password_confirmation" class="mb-2 block text-[14px] font-medium text-white/82">Confirm New Password</label>
+                    <input id="password_confirmation" name="password_confirmation" type="password" required autocomplete="new-password" class="{{ $inputClass }}" />
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <button
+                        type="button"
+                        id="cancel-password-modal"
+                        class="inline-flex h-[48px] items-center justify-center rounded-[14px] border border-white/10 bg-white/[0.04] px-5 text-[14px] font-medium text-white/80 transition hover:bg-white/[0.08]"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        type="submit"
+                        class="inline-flex h-[48px] items-center justify-center rounded-[14px] bg-[linear-gradient(90deg,#5a49f8_0%,#5c67ff_100%)] px-6 text-[14px] font-medium text-white shadow-[0_14px_24px_rgba(90,86,255,0.25)] transition hover:brightness-110"
+                    >
+                        Update Password
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script>
         (() => {
             const input = document.getElementById('avatar');
             const image = document.getElementById('avatar-preview-image');
             const fallback = document.getElementById('avatar-preview-fallback');
 
-            if (!input || !image || !fallback) return;
+            if (input && image && fallback) {
+                image.addEventListener('error', () => {
+                    image.classList.add('hidden');
+                    fallback.classList.remove('hidden');
+                });
 
-            image.addEventListener('error', () => {
-                image.classList.add('hidden');
-                fallback.classList.remove('hidden');
-            });
+                input.addEventListener('change', (event) => {
+                    const [file] = event.target.files || [];
 
-            input.addEventListener('change', (event) => {
-                const [file] = event.target.files || [];
+                    if (!file) return;
 
-                if (!file) return;
+                    const objectUrl = URL.createObjectURL(file);
+                    image.src = objectUrl;
+                    image.classList.remove('hidden');
+                    fallback.classList.add('hidden');
+                });
+            }
 
-                const objectUrl = URL.createObjectURL(file);
-                image.src = objectUrl;
-                image.classList.remove('hidden');
-                fallback.classList.add('hidden');
+            const modal = document.getElementById('password-modal');
+            const openBtn = document.getElementById('open-password-modal');
+            const closeBtn = document.getElementById('close-password-modal');
+            const cancelBtn = document.getElementById('cancel-password-modal');
+            const backdrop = document.getElementById('password-modal-backdrop');
+            const currentPasswordInput = document.getElementById('current_password');
+
+            const openModal = () => {
+                if (!modal) return;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                currentPasswordInput?.focus();
+            };
+
+            const closeModal = () => {
+                if (!modal) return;
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            openBtn?.addEventListener('click', openModal);
+            closeBtn?.addEventListener('click', closeModal);
+            cancelBtn?.addEventListener('click', closeModal);
+            backdrop?.addEventListener('click', closeModal);
+
+            window.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+                    closeModal();
+                }
             });
         })();
     </script>
