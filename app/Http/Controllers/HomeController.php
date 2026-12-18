@@ -2,13 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BlogCategory;
+use App\Models\BlogPost;
+use App\Models\BlogTag;
 use App\Models\Experience;
 use App\Models\Profile;
 use App\Models\Project;
 use App\Services\EducationStore;
 use App\Services\ProfileAnalyticsService;
+use App\Services\SeoMetadataService;
 use App\Services\SkillsStore;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class HomeController extends Controller
@@ -17,6 +22,7 @@ class HomeController extends Controller
         private readonly EducationStore $educationStore,
         private readonly SkillsStore $skillsStore,
         private readonly ProfileAnalyticsService $analytics,
+        private readonly SeoMetadataService $seoMetadata,
     ) {}
 
     public function about(Request $request): View
@@ -93,6 +99,141 @@ class HomeController extends Controller
         ]);
     }
 
+    public function blog(Request $request): View
+    {
+        $posts = BlogPost::query()
+            ->published()
+            ->with(['categories:id,name,slug', 'tags:id,name,slug'])
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (BlogPost $post) => $this->formatBlogPost($post))
+            ->values()
+            ->all();
+
+        $categories = BlogCategory::query()
+            ->withCount(['posts as published_posts_count' => fn ($q) => $q->where('status', 'published')])
+            ->whereHas('posts', fn ($q) => $q->where('status', 'published'))
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug'])
+            ->map(fn (BlogCategory $category) => [
+                'id' => $category->id,
+                'name' => $category->name,
+                'slug' => $category->slug,
+                'count' => (int) $category->published_posts_count,
+            ])
+            ->values()
+            ->all();
+
+        $tags = BlogTag::query()
+            ->withCount(['posts as published_posts_count' => fn ($q) => $q->where('status', 'published')])
+            ->whereHas('posts', fn ($q) => $q->where('status', 'published'))
+            ->orderByDesc('published_posts_count')
+            ->orderBy('name')
+            ->limit(16)
+            ->get(['id', 'name', 'slug'])
+            ->map(fn (BlogTag $tag) => [
+                'id' => $tag->id,
+                'name' => $tag->name,
+                'slug' => $tag->slug,
+                'count' => (int) $tag->published_posts_count,
+            ])
+            ->values()
+            ->all();
+
+        return $this->renderPage($request, 'blog', 'Blog — Rukhumuddin Profile', [
+            'blogData' => [
+                'posts' => $posts,
+                'categories' => $categories,
+                'tags' => $tags,
+                'total' => count($posts),
+                'initialCategory' => (string) $request->query('category', 'all'),
+                'initialTag' => (string) $request->query('tag', ''),
+                'initialSearch' => (string) $request->query('search', ''),
+            ],
+            'seo' => [
+                'title' => 'Blog — Rukhumuddin Profile',
+                'description' => 'Full-stack engineering notes, system design articles, and web development insights by Mohammed Rukhumuddin.',
+            ],
+        ]);
+    }
+
+    public function blogPost(Request $request, string $slug): View
+    {
+        $post = BlogPost::query()
+            ->published()
+            ->where('slug', $slug)
+            ->with(['categories:id,name,slug', 'tags:id,name,slug', 'seoMetadata'])
+            ->firstOrFail();
+
+        $allPublished = BlogPost::query()
+            ->published()
+            ->with(['categories:id,name,slug', 'tags:id,name,slug'])
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->get();
+
+        $index = $allPublished->search(fn (BlogPost $item) => $item->id === $post->id);
+        $olderPost = ($index !== false && isset($allPublished[$index + 1])) ? $allPublished[$index + 1] : null;
+        $newerPost = ($index !== false && $index > 0 && isset($allPublished[$index - 1])) ? $allPublished[$index - 1] : null;
+
+        $categoryIds = $post->categories->pluck('id');
+        $tagIds = $post->tags->pluck('id');
+
+        $related = $allPublished
+            ->filter(fn (BlogPost $candidate) => $candidate->id !== $post->id)
+            ->sortByDesc(function (BlogPost $candidate) use ($categoryIds, $tagIds): int {
+                return $candidate->categories->pluck('id')->intersect($categoryIds)->count() * 2
+                    + $candidate->tags->pluck('id')->intersect($tagIds)->count();
+            })
+            ->take(3)
+            ->map(fn (BlogPost $item) => $this->formatBlogPost($item))
+            ->values()
+            ->all();
+
+        $recent = $allPublished
+            ->filter(fn (BlogPost $candidate) => $candidate->id !== $post->id)
+            ->take(4)
+            ->map(fn (BlogPost $item) => $this->formatBlogPost($item))
+            ->values()
+            ->all();
+
+        $categories = BlogCategory::query()
+            ->withCount(['posts as published_posts_count' => fn ($q) => $q->where('status', 'published')])
+            ->whereHas('posts', fn ($q) => $q->where('status', 'published'))
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug'])
+            ->map(fn (BlogCategory $category) => [
+                'id' => $category->id,
+                'name' => $category->name,
+                'slug' => $category->slug,
+                'count' => (int) $category->published_posts_count,
+            ])
+            ->values()
+            ->all();
+
+        ['html' => $articleHtml, 'toc' => $toc] = $this->prepareArticleHtml((string) $post->content);
+        $profile = Profile::query()->first();
+        $defaultImage = $profile?->avatar_path ? asset('storage/'.$profile->avatar_path) : null;
+        $seo = $this->seoMetadata->resolveForPost($post, $defaultImage);
+
+        return $this->renderPage($request, 'blog-post', $seo['title'] ?? "{$post->title} — Blog", [
+            'blogPostData' => [
+                'post' => array_merge($this->formatBlogPost($post), [
+                    'content_html' => $articleHtml,
+                ]),
+                'toc' => $toc,
+                'prev' => $olderPost ? $this->formatBlogPost($olderPost) : null,
+                'next' => $newerPost ? $this->formatBlogPost($newerPost) : null,
+                'related' => $related,
+                'recent' => $recent,
+                'categories' => $categories,
+                'totalPosts' => $allPublished->count(),
+            ],
+            'seo' => $seo,
+        ]);
+    }
+
     public function contact(Request $request): View
     {
         return $this->renderPage($request, 'contact', 'Contact — Rukhumuddin Profile');
@@ -101,6 +242,8 @@ class HomeController extends Controller
     private function renderPage(Request $request, string $page, string $pageTitle, array $data = []): View
     {
         $profile = Profile::query()->first();
+        $seo = $data['seo'] ?? [];
+        unset($data['seo']);
 
         $payload = array_merge([
             'currentPage' => $page,
@@ -112,13 +255,82 @@ class HomeController extends Controller
             'projects' => [],
             'experiences' => [],
             'education' => [],
+            'blogData' => null,
+            'blogPostData' => null,
         ], $data);
 
         return view('welcome', [
             'pageTitle' => $pageTitle,
+            'seo' => $seo,
             'portfolioPayload' => $payload,
             'featuredProjects' => $payload['featuredProjects'],
         ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function formatBlogPost(BlogPost $post): array
+    {
+        return [
+            'id' => $post->id,
+            'title' => $post->title,
+            'slug' => $post->slug,
+            'intro' => $post->intro,
+            'featured_image_url' => $post->featured_image_url,
+            'published_date' => $post->published_at?->format('M j, Y') ?? $post->created_at?->format('M j, Y'),
+            'published_iso' => $post->published_at?->toIso8601String(),
+            'read_minutes' => $post->readMinutes(),
+            'categories' => $post->categories->map(fn (BlogCategory $c) => [
+                'id' => $c->id,
+                'name' => $c->name,
+                'slug' => $c->slug,
+            ])->values()->all(),
+            'tags' => $post->tags->map(fn (BlogTag $t) => [
+                'id' => $t->id,
+                'name' => $t->name,
+                'slug' => $t->slug,
+            ])->values()->all(),
+        ];
+    }
+
+    /**
+     * Sanitize article HTML and inject stable anchor IDs into <h2> headings.
+     *
+     * @return array{html: string, toc: array<int, array{id: string, label: string}>}
+     */
+    private function prepareArticleHtml(string $content): array
+    {
+        $safe = strip_tags(
+            $content,
+            '<p><br><h1><h2><h3><h4><h5><ul><ol><li><blockquote><pre><code><strong><em><b><i><u><s><a><hr><span>',
+        );
+
+        $toc = [];
+        $used = [];
+
+        $html = preg_replace_callback('/<h2([^>]*)>([\s\S]*?)<\/h2>/i', function (array $matches) use (&$toc, &$used): string {
+            $attrs = $matches[1];
+            $inner = $matches[2];
+            $label = trim(html_entity_decode(strip_tags($inner), ENT_QUOTES | ENT_HTML5));
+            $baseId = Str::slug($label) ?: 'section';
+            $id = $baseId;
+
+            for ($i = 2; isset($used[$id]); $i++) {
+                $id = "{$baseId}-{$i}";
+            }
+
+            $used[$id] = true;
+            if ($label !== '') {
+                $toc[] = ['id' => $id, 'label' => $label];
+            }
+
+            $cleanAttrs = preg_replace('/\sid="[^"]*"/i', '', $attrs) ?? $attrs;
+
+            return "<h2{$cleanAttrs} id=\"{$id}\">{$inner}</h2>";
+        }, $safe) ?? $safe;
+
+        return ['html' => $html, 'toc' => $toc];
     }
 
     private function formatProject(Project $project): array

@@ -13,7 +13,16 @@
         ['key' => 'certifications', 'label' => 'Certifications', 'icon' => 'cert', 'href' => '#'],
         ['key' => 'testimonials', 'label' => 'Testimonials', 'icon' => 'chat', 'href' => '#'],
         ['key' => 'messages', 'label' => 'Contact Messages', 'icon' => 'mail', 'href' => route('admin.messages.index')],
-        ['key' => 'blog', 'label' => 'Blog', 'icon' => 'doc', 'href' => '#'],
+        [
+            'key' => 'blog',
+            'label' => 'Blogs',
+            'icon' => 'doc',
+            'children' => [
+                ['key' => 'blog-posts', 'label' => 'Posts', 'href' => route('admin.blog-posts.index')],
+                ['key' => 'blog-categories', 'label' => 'Categories', 'href' => route('admin.blog-categories.index')],
+                ['key' => 'blog-tags', 'label' => 'Tags', 'href' => route('admin.blog-tags.index')],
+            ],
+        ],
         ['key' => 'settings', 'label' => 'Settings', 'icon' => 'settings', 'href' => '#'],
     ];
 
@@ -42,14 +51,50 @@
 
     <nav class="flex-1 space-y-2 overflow-y-auto px-3 py-8">
         @foreach ($items as $item)
-            @php($isActive = $current === $item['key'])
-            <a
-                href="{{ $item['href'] }}"
-                class="{{ $isActive ? 'bg-[linear-gradient(90deg,#5b46f9_0%,#5a63ff_100%)] text-white shadow-[0_18px_30px_rgba(85,79,255,0.22)]' : 'text-white/80 hover:bg-white/5 hover:text-white' }} flex h-[50px] items-center gap-4 rounded-[14px] px-5 transition-all duration-200 group-data-[collapsed=true]/sidebar:mx-auto group-data-[collapsed=true]/sidebar:w-[50px] group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:gap-0 group-data-[collapsed=true]/sidebar:px-0"
-            >
-                <svg viewBox="0 0 24 24" class="h-5 w-5 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">{!! $iconMap[$item['icon']] !!}</svg>
-                <span class="whitespace-nowrap text-[15px] font-medium transition-opacity duration-200 group-data-[collapsed=true]/sidebar:pointer-events-none group-data-[collapsed=true]/sidebar:w-0 group-data-[collapsed=true]/sidebar:overflow-hidden group-data-[collapsed=true]/sidebar:opacity-0">{{ $item['label'] }}</span>
-            </a>
+            @if (!empty($item['children']))
+                @php($childKeys = array_column($item['children'], 'key'))
+                @php($groupActive = in_array($current, $childKeys, true))
+                <div data-sidebar-group data-open="{{ $groupActive ? 'true' : 'false' }}">
+                    <button
+                        type="button"
+                        data-sidebar-group-toggle
+                        aria-expanded="{{ $groupActive ? 'true' : 'false' }}"
+                        class="{{ $groupActive ? 'bg-white/8 text-white' : 'text-white/80 hover:bg-white/5 hover:text-white' }} flex h-[50px] w-full items-center gap-4 rounded-[14px] px-5 text-left transition-all duration-200 group-data-[collapsed=true]/sidebar:mx-auto group-data-[collapsed=true]/sidebar:w-[50px] group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:gap-0 group-data-[collapsed=true]/sidebar:px-0"
+                    >
+                        <svg viewBox="0 0 24 24" class="h-5 w-5 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">{!! $iconMap[$item['icon']] !!}</svg>
+                        <span class="flex-1 whitespace-nowrap text-[15px] font-medium transition-opacity duration-200 group-data-[collapsed=true]/sidebar:pointer-events-none group-data-[collapsed=true]/sidebar:w-0 group-data-[collapsed=true]/sidebar:overflow-hidden group-data-[collapsed=true]/sidebar:opacity-0">{{ $item['label'] }}</span>
+                        <svg viewBox="0 0 20 20" data-sidebar-chevron class="{{ $groupActive ? 'rotate-180' : '' }} h-4 w-4 shrink-0 text-white/60 transition-transform duration-200 group-data-[collapsed=true]/sidebar:hidden" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+
+                    <div data-sidebar-group-panel class="{{ $groupActive ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]' }} grid transition-[grid-template-rows] duration-200 group-data-[collapsed=true]/sidebar:hidden">
+                        <ul class="space-y-1 overflow-hidden pl-4 pt-1.5">
+                            @foreach ($item['children'] as $child)
+                                @php($isChildActive = $current === $child['key'])
+                                <li>
+                                    <a
+                                        href="{{ $child['href'] }}"
+                                        class="{{ $isChildActive ? 'bg-[linear-gradient(90deg,#5b46f9_0%,#5a63ff_100%)] text-white shadow-[0_12px_24px_rgba(85,79,255,0.22)]' : 'text-white/70 hover:bg-white/5 hover:text-white' }} flex h-[42px] items-center gap-3 rounded-[12px] px-4 text-[14px] font-medium transition"
+                                    >
+                                        <span class="{{ $isChildActive ? 'bg-white' : 'bg-white/40' }} h-1.5 w-1.5 shrink-0 rounded-full"></span>
+                                        <span class="truncate">{{ $child['label'] }}</span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                </div>
+            @else
+                @php($isActive = $current === $item['key'])
+                <a
+                    href="{{ $item['href'] }}"
+                    class="{{ $isActive ? 'bg-[linear-gradient(90deg,#5b46f9_0%,#5a63ff_100%)] text-white shadow-[0_18px_30px_rgba(85,79,255,0.22)]' : 'text-white/80 hover:bg-white/5 hover:text-white' }} flex h-[50px] items-center gap-4 rounded-[14px] px-5 transition-all duration-200 group-data-[collapsed=true]/sidebar:mx-auto group-data-[collapsed=true]/sidebar:w-[50px] group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:gap-0 group-data-[collapsed=true]/sidebar:px-0"
+                >
+                    <svg viewBox="0 0 24 24" class="h-5 w-5 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">{!! $iconMap[$item['icon']] !!}</svg>
+                    <span class="whitespace-nowrap text-[15px] font-medium transition-opacity duration-200 group-data-[collapsed=true]/sidebar:pointer-events-none group-data-[collapsed=true]/sidebar:w-0 group-data-[collapsed=true]/sidebar:overflow-hidden group-data-[collapsed=true]/sidebar:opacity-0">{{ $item['label'] }}</span>
+                </a>
+            @endif
         @endforeach
     </nav>
 

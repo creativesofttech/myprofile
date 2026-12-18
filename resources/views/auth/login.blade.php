@@ -141,11 +141,23 @@
                                         <path d="M8.5 10V8a3.5 3.5 0 1 1 7 0v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
                                     </svg>
                                     <input id="password" type="password" name="password" class="h-full w-full border-0 bg-white p-0 text-[16px] text-[#1d2946] outline-none ring-0 focus:bg-white focus:outline-none focus:ring-0 placeholder:text-[#99a1b8] autofill:shadow-[inset_0_0_0px_1000px_white] autofill:[-webkit-text-fill-color:#1d2946]" placeholder="Enter your password" required>
-                                    <svg viewBox="0 0 24 24" class="h-6 w-6 flex-none text-[#707896]" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                        <path d="M3 3 21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                                        <path d="M10.6 10.7A2 2 0 0 0 13.4 13.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                                        <path d="M9.36 5.37A10.94 10.94 0 0 1 12 5c5.3 0 9.27 3.11 10.5 7-.53 1.16-1.32 2.26-2.32 3.2M6.23 6.23C4.2 7.47 2.69 9.12 1.5 12c.93 2.02 2.4 3.77 4.23 5.02A10.76 10.76 0 0 0 12 19c1.84 0 3.57-.43 5.07-1.18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                                    </svg>
+                                    <button
+                                        type="button"
+                                        data-password-toggle="password"
+                                        aria-label="Show password"
+                                        aria-pressed="false"
+                                        class="inline-flex h-9 w-9 flex-none items-center justify-center rounded-full text-[#707896] outline-none transition hover:text-[#1d2946] focus:outline-none"
+                                    >
+                                        <svg data-eye-off viewBox="0 0 24 24" class="h-6 w-6" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                            <path d="M3 3 21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                                            <path d="M10.6 10.7A2 2 0 0 0 13.4 13.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                                            <path d="M9.36 5.37A10.94 10.94 0 0 1 12 5c5.3 0 9.27 3.11 10.5 7-.53 1.16-1.32 2.26-2.32 3.2M6.23 6.23C4.2 7.47 2.69 9.12 1.5 12c.93 2.02 2.4 3.77 4.23 5.02A10.76 10.76 0 0 0 12 19c1.84 0 3.57-.43 5.07-1.18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                        <svg data-eye-on viewBox="0 0 24 24" class="hidden h-6 w-6" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                            <path d="M1.5 12C2.73 8.11 6.7 5 12 5s9.27 3.11 10.5 7c-1.23 3.89-5.2 7-10.5 7S2.73 15.89 1.5 12Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/>
+                                        </svg>
+                                    </button>
                                 </div>
                             </div>
 
@@ -211,11 +223,23 @@
                                     <path d="M8.5 10V8a3.5 3.5 0 1 1 7 0v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
                                 </svg>
                                 <input id="desktop-password" type="password" name="password" class="h-full w-full border-0 bg-white p-0 text-[17px] text-[#1d2946] outline-none ring-0 focus:bg-white focus:outline-none focus:ring-0 placeholder:text-[#99a1b8] autofill:shadow-[inset_0_0_0px_1000px_white] autofill:[-webkit-text-fill-color:#1d2946]" placeholder="Enter your password" required>
-                                <svg viewBox="0 0 24 24" class="h-6 w-6 flex-none text-[#707896]" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                    <path d="M3 3 21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                                    <path d="M10.6 10.7A2 2 0 0 0 13.4 13.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                                    <path d="M9.36 5.37A10.94 10.94 0 0 1 12 5c5.3 0 9.27 3.11 10.5 7-.53 1.16-1.32 2.26-2.32 3.2M6.23 6.23C4.2 7.47 2.69 9.12 1.5 12c.93 2.02 2.4 3.77 4.23 5.02A10.76 10.76 0 0 0 12 19c1.84 0 3.57-.43 5.07-1.18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                                </svg>
+                                <button
+                                    type="button"
+                                    data-password-toggle="desktop-password"
+                                    aria-label="Show password"
+                                    aria-pressed="false"
+                                    class="inline-flex h-9 w-9 flex-none items-center justify-center rounded-full text-[#707896] outline-none transition hover:text-[#1d2946] focus:outline-none"
+                                >
+                                    <svg data-eye-off viewBox="0 0 24 24" class="h-6 w-6" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                        <path d="M3 3 21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                                        <path d="M10.6 10.7A2 2 0 0 0 13.4 13.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                                        <path d="M9.36 5.37A10.94 10.94 0 0 1 12 5c5.3 0 9.27 3.11 10.5 7-.53 1.16-1.32 2.26-2.32 3.2M6.23 6.23C4.2 7.47 2.69 9.12 1.5 12c.93 2.02 2.4 3.77 4.23 5.02A10.76 10.76 0 0 0 12 19c1.84 0 3.57-.43 5.07-1.18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <svg data-eye-on viewBox="0 0 24 24" class="hidden h-6 w-6" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                        <path d="M1.5 12C2.73 8.11 6.7 5 12 5s9.27 3.11 10.5 7c-1.23 3.89-5.2 7-10.5 7S2.73 15.89 1.5 12Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/>
+                                    </svg>
+                                </button>
                             </div>
                         </div>
 
@@ -235,4 +259,22 @@
             </section>
         </div>
     </div>
+
+    <script>
+        (() => {
+            document.querySelectorAll('[data-password-toggle]').forEach((button) => {
+                button.addEventListener('click', () => {
+                    const input = document.getElementById(button.dataset.passwordToggle);
+                    if (!input) return;
+
+                    const isHidden = input.type === 'password';
+                    input.type = isHidden ? 'text' : 'password';
+                    button.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
+                    button.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+                    button.querySelector('[data-eye-off]')?.classList.toggle('hidden', isHidden);
+                    button.querySelector('[data-eye-on]')?.classList.toggle('hidden', !isHidden);
+                });
+            });
+        })();
+    </script>
 </x-layouts.app>

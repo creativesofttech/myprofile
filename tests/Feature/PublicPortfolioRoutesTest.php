@@ -20,6 +20,7 @@ class PublicPortfolioRoutesTest extends TestCase
             ['route' => 'experience', 'page' => 'experience', 'title' => 'Experience — Rukhumuddin Profile'],
             ['route' => 'education', 'page' => 'education', 'title' => 'Education — Rukhumuddin Profile'],
             ['route' => 'projects', 'page' => 'projects', 'title' => 'Projects — Rukhumuddin Profile'],
+            ['route' => 'blog.index', 'page' => 'blog', 'title' => 'Blog — Rukhumuddin Profile'],
             ['route' => 'contact', 'page' => 'contact', 'title' => 'Contact — Rukhumuddin Profile'],
         ];
 

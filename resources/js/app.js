@@ -24,6 +24,8 @@ if (appRoot) {
         projects: Array.isArray(portfolioPayload.projects) ? portfolioPayload.projects : [],
         experiences: Array.isArray(portfolioPayload.experiences) ? portfolioPayload.experiences : [],
         education: Array.isArray(portfolioPayload.education) ? portfolioPayload.education : [],
+        blogData: portfolioPayload.blogData || null,
+        blogPostData: portfolioPayload.blogPostData || null,
         analyticsViewToken: portfolioPayload.analyticsViewToken || null,
     }).mount('#app');
 }

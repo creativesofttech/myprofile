@@ -40,9 +40,10 @@ const editor = useEditor({
             heading: {
                 levels: [1, 2, 3, 4, 5],
             },
-            blockquote: false,
-            codeBlock: false,
-            horizontalRule: false,
+            link: {
+                openOnClick: false,
+                autolink: true,
+            },
         }),
         TextStyle,
         FontSize,
@@ -54,10 +55,29 @@ const editor = useEditor({
     content: props.initialContent,
     editorProps: {
         attributes: {
-            class: 'experience-editor min-h-[260px] px-5 py-4 text-white outline-none',
+            class: 'experience-editor prose-editor min-h-[280px] px-5 py-4 text-white outline-none',
         },
     },
 });
+
+const setLink = () => {
+    if (!editor.value) {
+        return;
+    }
+
+    const previous = editor.value.getAttributes('link').href ?? '';
+    const url = window.prompt('Link URL', previous);
+    if (url === null) {
+        return;
+    }
+
+    if (url.trim() === '') {
+        editor.value.chain().focus().extendMarkRange('link').unsetLink().run();
+        return;
+    }
+
+    editor.value.chain().focus().extendMarkRange('link').setLink({ href: url.trim() }).run();
+};
 
 const isBlockActive = (value) => {
     if (!editor.value) {
@@ -236,17 +256,41 @@ onUnmounted(() => {
             <button type="button" class="inline-flex h-10 min-w-10 items-center justify-center rounded-[12px] border border-white/8 bg-white/[0.03] px-3 text-[13px] italic font-medium text-white/82 transition hover:bg-white/[0.08]" :class="{ 'border-[#5d66ff]/60 bg-[#5d66ff]/18 text-white': editor?.isActive('italic') }" @click="editor?.chain().focus().toggleItalic().run()">
                 I
             </button>
+            <button type="button" class="inline-flex h-10 min-w-10 items-center justify-center rounded-[12px] border border-white/8 bg-white/[0.03] px-3 text-[13px] underline font-medium text-white/82 transition hover:bg-white/[0.08]" :class="{ 'border-[#5d66ff]/60 bg-[#5d66ff]/18 text-white': editor?.isActive('underline') }" @click="editor?.chain().focus().toggleUnderline().run()">
+                U
+            </button>
+            <button type="button" class="inline-flex h-10 min-w-10 items-center justify-center rounded-[12px] border border-white/8 bg-white/[0.03] px-3 text-[13px] line-through font-medium text-white/82 transition hover:bg-white/[0.08]" :class="{ 'border-[#5d66ff]/60 bg-[#5d66ff]/18 text-white': editor?.isActive('strike') }" @click="editor?.chain().focus().toggleStrike().run()">
+                S
+            </button>
             <button type="button" class="inline-flex h-10 min-w-10 items-center justify-center rounded-[12px] border border-white/8 bg-white/[0.03] px-3 text-[13px] font-medium text-white/82 transition hover:bg-white/[0.08]" :class="{ 'border-[#5d66ff]/60 bg-[#5d66ff]/18 text-white': editor?.isActive('bulletList') }" @click="editor?.chain().focus().toggleBulletList().run()">
                 • List
             </button>
             <button type="button" class="inline-flex h-10 min-w-10 items-center justify-center rounded-[12px] border border-white/8 bg-white/[0.03] px-3 text-[13px] font-medium text-white/82 transition hover:bg-white/[0.08]" :class="{ 'border-[#5d66ff]/60 bg-[#5d66ff]/18 text-white': editor?.isActive('orderedList') }" @click="editor?.chain().focus().toggleOrderedList().run()">
                 1. List
             </button>
+            <button type="button" class="inline-flex h-10 min-w-10 items-center justify-center rounded-[12px] border border-white/8 bg-white/[0.03] px-3 text-[13px] font-medium text-white/82 transition hover:bg-white/[0.08]" :class="{ 'border-[#5d66ff]/60 bg-[#5d66ff]/18 text-white': editor?.isActive('blockquote') }" @click="editor?.chain().focus().toggleBlockquote().run()">
+                Quote
+            </button>
+            <button type="button" class="inline-flex h-10 min-w-10 items-center justify-center rounded-[12px] border border-white/8 bg-white/[0.03] px-3 text-[13px] font-mono font-medium text-white/82 transition hover:bg-white/[0.08]" :class="{ 'border-[#5d66ff]/60 bg-[#5d66ff]/18 text-white': editor?.isActive('codeBlock') }" @click="editor?.chain().focus().toggleCodeBlock().run()">
+                &lt;/&gt;
+            </button>
+            <button type="button" class="inline-flex h-10 min-w-10 items-center justify-center rounded-[12px] border border-white/8 bg-white/[0.03] px-3 text-[13px] font-medium text-white/82 transition hover:bg-white/[0.08]" :class="{ 'border-[#5d66ff]/60 bg-[#5d66ff]/18 text-white': editor?.isActive('link') }" @click="setLink">
+                Link
+            </button>
+            <button type="button" class="inline-flex h-10 min-w-10 items-center justify-center rounded-[12px] border border-white/8 bg-white/[0.03] px-3 text-[13px] font-medium text-white/82 transition hover:bg-white/[0.08]" @click="editor?.chain().focus().setHorizontalRule().run()">
+                Divider
+            </button>
+            <button type="button" class="inline-flex h-10 min-w-10 items-center justify-center rounded-[12px] border border-white/8 bg-white/[0.03] px-3 text-[13px] font-medium text-white/82 transition hover:bg-white/[0.08]" @click="editor?.chain().focus().undo().run()">
+                Undo
+            </button>
+            <button type="button" class="inline-flex h-10 min-w-10 items-center justify-center rounded-[12px] border border-white/8 bg-white/[0.03] px-3 text-[13px] font-medium text-white/82 transition hover:bg-white/[0.08]" @click="editor?.chain().focus().redo().run()">
+                Redo
+            </button>
         </div>
 
         <div class="overflow-hidden rounded-b-[20px]">
             <EditorContent :editor="editor" />
-            <input type="hidden" :name="inputName" :value="editor?.getHTML() || ''">
+            <input type="hidden" :name="inputName" :value="editor && !editor.isEmpty ? editor.getHTML() : ''">
         </div>
     </div>
 </template>

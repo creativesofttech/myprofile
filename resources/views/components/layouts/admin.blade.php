@@ -11,6 +11,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
         <title>{{ $title }} | Admin</title>
 
         <script>
@@ -83,6 +84,29 @@
                     mediaQuery.addEventListener('change', () => {
                         sidebar.dataset.mobileOpen = 'false';
                         applyState();
+                    });
+
+                    sidebar.querySelectorAll('[data-sidebar-group-toggle]').forEach((groupToggle) => {
+                        groupToggle.addEventListener('click', () => {
+                            const group = groupToggle.closest('[data-sidebar-group]');
+                            const panel = group?.querySelector('[data-sidebar-group-panel]');
+                            const chevron = groupToggle.querySelector('[data-sidebar-chevron]');
+                            if (!group || !panel) return;
+
+                            if (mediaQuery.matches && sidebar.dataset.collapsed === 'true') {
+                                sidebar.dataset.collapsed = 'false';
+                                applyState();
+                                group.dataset.open = 'true';
+                            } else {
+                                group.dataset.open = group.dataset.open === 'true' ? 'false' : 'true';
+                            }
+
+                            const isOpen = group.dataset.open === 'true';
+                            groupToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                            panel.classList.toggle('grid-rows-[1fr]', isOpen);
+                            panel.classList.toggle('grid-rows-[0fr]', !isOpen);
+                            chevron?.classList.toggle('rotate-180', isOpen);
+                        });
                     });
                 }
 

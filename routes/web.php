@@ -3,6 +3,9 @@
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\BlogCategoryController;
+use App\Http\Controllers\BlogPostController;
+use App\Http\Controllers\BlogTagController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EducationController;
@@ -17,6 +20,8 @@ Route::get('/', [HomeController::class, 'about'])->name('home');
 Route::get('/experience', [HomeController::class, 'experience'])->name('experience');
 Route::get('/education', [HomeController::class, 'education'])->name('education');
 Route::get('/projects', [HomeController::class, 'projects'])->name('projects');
+Route::get('/blog', [HomeController::class, 'blog'])->name('blog.index');
+Route::get('/blog/{slug}', [HomeController::class, 'blogPost'])->name('blog.show');
 Route::get('/contact', [HomeController::class, 'contact'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])
     ->middleware('throttle:10,1')
@@ -108,6 +113,41 @@ Route::middleware('auth')->group(function () {
         ->name('admin.messages.read');
     Route::delete('/admin/messages/{contactMessage}', [ContactController::class, 'destroy'])
         ->name('admin.messages.destroy');
+
+    Route::get('/admin/blog-posts', [BlogPostController::class, 'index'])
+        ->name('admin.blog-posts.index');
+    Route::get('/admin/blog-posts/create', [BlogPostController::class, 'create'])
+        ->name('admin.blog-posts.create');
+    Route::post('/admin/blog-posts', [BlogPostController::class, 'store'])
+        ->name('admin.blog-posts.store');
+    Route::get('/admin/blog-posts/{blogPost}/edit', [BlogPostController::class, 'edit'])
+        ->name('admin.blog-posts.edit');
+    Route::put('/admin/blog-posts/{blogPost}', [BlogPostController::class, 'update'])
+        ->name('admin.blog-posts.update');
+    Route::delete('/admin/blog-posts/{blogPost}', [BlogPostController::class, 'destroy'])
+        ->name('admin.blog-posts.destroy');
+
+    Route::get('/admin/blog-categories', [BlogCategoryController::class, 'index'])
+        ->name('admin.blog-categories.index');
+    Route::post('/admin/blog-categories', [BlogCategoryController::class, 'store'])
+        ->name('admin.blog-categories.store');
+    Route::put('/admin/blog-categories/{id}', [BlogCategoryController::class, 'update'])
+        ->whereNumber('id')
+        ->name('admin.blog-categories.update');
+    Route::delete('/admin/blog-categories/{id}', [BlogCategoryController::class, 'destroy'])
+        ->whereNumber('id')
+        ->name('admin.blog-categories.destroy');
+
+    Route::get('/admin/blog-tags', [BlogTagController::class, 'index'])
+        ->name('admin.blog-tags.index');
+    Route::post('/admin/blog-tags', [BlogTagController::class, 'store'])
+        ->name('admin.blog-tags.store');
+    Route::put('/admin/blog-tags/{id}', [BlogTagController::class, 'update'])
+        ->whereNumber('id')
+        ->name('admin.blog-tags.update');
+    Route::delete('/admin/blog-tags/{id}', [BlogTagController::class, 'destroy'])
+        ->whereNumber('id')
+        ->name('admin.blog-tags.destroy');
 
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 

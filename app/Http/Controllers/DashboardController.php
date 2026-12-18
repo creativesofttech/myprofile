@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BlogPost;
 use App\Models\ContactMessage;
 use App\Models\Experience;
 use App\Models\Profile;
@@ -33,6 +34,11 @@ class DashboardController extends Controller
 
         $totalMessages = ContactMessage::query()->count();
         $messagesThisMonth = ContactMessage::query()->where('created_at', '>=', $startOfMonth)->count();
+
+        $totalBlogs = BlogPost::query()->count();
+        $publishedBlogs = BlogPost::query()->where('status', 'published')->count();
+        $draftBlogs = max(0, $totalBlogs - $publishedBlogs);
+        $blogsThisMonth = BlogPost::query()->where('created_at', '>=', $startOfMonth)->count();
 
         $overviewSegments = [
             ['label' => 'Featured Active', 'count' => $featuredActiveProjects, 'color' => '#5d4cf9', 'dotClass' => 'bg-[#5d4cf9]'],
@@ -74,9 +80,9 @@ class DashboardController extends Controller
                 ],
                 [
                     'label' => 'Blogs',
-                    'value' => '0',
-                    'note' => 'Blogs module coming soon',
-                    'accent' => null,
+                    'value' => (string) $totalBlogs,
+                    'note' => $totalBlogs > 0 ? "{$publishedBlogs} published · {$draftBlogs} draft" : 'No blog posts yet',
+                    'accent' => $blogsThisMonth > 0 ? "+{$blogsThisMonth}" : null,
                     'tone' => 'bg-[linear-gradient(135deg,#715021_0%,#8d6424_100%)]',
                     'icon' => 'doc',
                 ],

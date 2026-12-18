@@ -1,6 +1,8 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import AppIcon from './components/AppIcon.vue';
+import BlogIndexSection from './components/BlogIndexSection.vue';
+import BlogPostSection from './components/BlogPostSection.vue';
 import ContactSection from './components/ContactSection.vue';
 import EducationSection from './components/EducationSection.vue';
 import ExperienceSection from './components/ExperienceSection.vue';
@@ -41,6 +43,14 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    blogData: {
+        type: Object,
+        default: null,
+    },
+    blogPostData: {
+        type: Object,
+        default: null,
+    },
     analyticsViewToken: {
         type: String,
         default: null,
@@ -52,8 +62,11 @@ const navItems = [
     { key: 'experience', label: 'Experience', href: '/experience', icon: 'briefcase' },
     { key: 'education', label: 'Education', href: '/education', icon: 'school' },
     { key: 'projects', label: 'Projects', href: '/projects', icon: 'folder' },
+    { key: 'blog', label: 'Blog', href: '/blog', icon: 'doc' },
     { key: 'contact', label: 'Contact', href: '/contact', icon: 'mail' },
 ];
+
+const activeNavPage = computed(() => (props.currentPage === 'blog-post' ? 'blog' : props.currentPage));
 
 const contacts = computed(() => [
     { icon: 'mail', value: props.profile.personal_email || 'rukhumuddin.md@gmail.com' },
@@ -289,7 +302,7 @@ onBeforeUnmount(() => {
                     :contacts="contacts"
                     :socials="socials"
                     :nav-items="navItems"
-                    :current-page="currentPage"
+                    :current-page="activeNavPage"
                 />
             </aside>
 
@@ -318,21 +331,21 @@ onBeforeUnmount(() => {
                 </header>
 
                 <header class="hidden border-b border-[#eceef5] px-8 py-5 xl:block">
-                    <div class="flex items-center justify-between">
-                        <nav class="flex flex-wrap items-center gap-10 text-[15px]">
+                    <div class="flex items-center justify-between gap-4">
+                        <nav class="flex flex-wrap items-center gap-7 2xl:gap-9 text-[15px]">
                             <a
                                 v-for="item in navItems"
                                 :key="item.key"
                                 :href="item.href"
                                 :class="[
-                                    'relative flex items-center gap-3 pb-3 transition hover:text-[#5964ff]',
-                                    currentPage === item.key ? 'font-medium text-[#5964ff]' : 'text-[#4b587c]',
+                                    'relative flex items-center gap-2.5 pb-3 transition hover:text-[#5964ff]',
+                                    activeNavPage === item.key ? 'font-medium text-[#5964ff]' : 'text-[#4b587c]',
                                 ]"
                             >
                                 <AppIcon :name="item.icon" class="h-4.5 w-4.5" />
                                 <span>{{ item.label }}</span>
                                 <span
-                                    v-if="currentPage === item.key"
+                                    v-if="activeNavPage === item.key"
                                     class="absolute bottom-[-19px] left-0 right-0 h-[3px] rounded-full bg-[#5b63ff]"
                                 ></span>
                             </a>
@@ -524,6 +537,10 @@ onBeforeUnmount(() => {
                     />
                 </section>
 
+                <BlogIndexSection v-else-if="currentPage === 'blog'" :blog-data="blogData || {}" />
+
+                <BlogPostSection v-else-if="currentPage === 'blog-post'" :blog-post-data="blogPostData || {}" :profile="profile" />
+
                 <ContactSection v-else-if="currentPage === 'contact'" :profile="profile" :socials="socials" />
             </main>
         </div>
@@ -546,26 +563,26 @@ onBeforeUnmount(() => {
                     :contacts="contacts"
                     :socials="socials"
                     :nav-items="navItems"
-                    :current-page="currentPage"
+                    :current-page="activeNavPage"
                     :show-menus="true"
                     @close="closeMobileMenu"
                 />
             </aside>
         </div>
 
-        <nav class="fixed inset-x-0 bottom-0 z-20 border-t border-[#eceef5] bg-white/95 px-2 py-2.5 shadow-[0_-8px_24px_rgba(34,49,91,0.08)] backdrop-blur xl:hidden">
-            <div class="grid grid-cols-5">
+        <nav class="fixed inset-x-0 bottom-0 z-20 border-t border-[#eceef5] bg-white/95 px-1.5 py-2.5 shadow-[0_-8px_24px_rgba(34,49,91,0.08)] backdrop-blur xl:hidden">
+            <div class="grid grid-cols-6">
                 <a
                     v-for="item in navItems"
                     :key="item.key"
                     :href="item.href"
-                    class="flex min-w-0 w-full flex-col items-center justify-center gap-1.5 rounded-[14px] px-1 py-1.5 text-center"
-                    :class="currentPage === item.key ? 'text-[#5d64ff]' : 'text-[#66738f]'"
+                    class="flex min-w-0 w-full flex-col items-center justify-center gap-1 rounded-[14px] px-0.5 py-1.5 text-center"
+                    :class="activeNavPage === item.key ? 'text-[#5d64ff]' : 'text-[#66738f]'"
                 >
                     <span class="flex h-6 w-6 items-center justify-center">
                         <AppIcon :name="item.icon" class="h-5 w-5 shrink-0" />
                     </span>
-                    <span class="w-full truncate text-[12px] font-medium">{{ item.label }}</span>
+                    <span class="w-full truncate text-[11px] font-medium sm:text-[12px]">{{ item.label }}</span>
                 </a>
             </div>
         </nav>
