@@ -131,6 +131,7 @@ class PublicPortfolioRoutesTest extends TestCase
             'user_id' => $user->id,
             'first_name' => 'Rukhumuddin',
             'last_name' => 'Mohammed',
+            'avatar_path' => 'avatars/profile-avatar.webp',
             'personal_email' => 'personal@example.com',
             'professional_email' => 'work@example.com',
             'phone_number' => '+91 90000 00000',
@@ -147,6 +148,7 @@ class PublicPortfolioRoutesTest extends TestCase
             return $payload['currentPage'] === 'contact'
                 && $payload['profile']['full_name'] === 'Rukhumuddin Mohammed'
                 && $payload['profile']['initial'] === 'R'
+                && $payload['profile']['avatar_url'] === asset('storage/avatars/profile-avatar.webp')
                 && $payload['profile']['personal_email'] === 'personal@example.com'
                 && $payload['profile']['professional_email'] === 'work@example.com'
                 && $payload['profile']['github_account'] === 'https://github.com/example';

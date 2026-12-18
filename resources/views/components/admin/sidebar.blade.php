@@ -12,7 +12,7 @@
         ['key' => 'skills', 'label' => 'Skills', 'icon' => 'spark', 'href' => route('admin.skills.index')],
         ['key' => 'certifications', 'label' => 'Certifications', 'icon' => 'cert', 'href' => '#'],
         ['key' => 'testimonials', 'label' => 'Testimonials', 'icon' => 'chat', 'href' => '#'],
-        ['key' => 'messages', 'label' => 'Contact Messages', 'icon' => 'mail', 'href' => '#'],
+        ['key' => 'messages', 'label' => 'Contact Messages', 'icon' => 'mail', 'href' => route('admin.messages.index')],
         ['key' => 'blog', 'label' => 'Blog', 'icon' => 'doc', 'href' => '#'],
         ['key' => 'settings', 'label' => 'Settings', 'icon' => 'settings', 'href' => '#'],
     ];
@@ -44,7 +44,7 @@
             @php($isActive = $current === $item['key'])
             <a
                 href="{{ $item['href'] }}"
-                class="{{ $isActive ? 'bg-[linear-gradient(90deg,#5b46f9_0%,#5a63ff_100%)] text-white shadow-[0_18px_30px_rgba(85,79,255,0.22)]' : 'text-white/80 hover:bg-white/5 hover:text-white' }} flex h-[50px] items-center gap-4 rounded-[14px] px-5 transition-all duration-200 group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:px-0"
+                class="{{ $isActive ? 'bg-[linear-gradient(90deg,#5b46f9_0%,#5a63ff_100%)] text-white shadow-[0_18px_30px_rgba(85,79,255,0.22)]' : 'text-white/80 hover:bg-white/5 hover:text-white' }} flex h-[50px] items-center gap-4 rounded-[14px] px-5 transition-all duration-200 group-data-[collapsed=true]/sidebar:mx-auto group-data-[collapsed=true]/sidebar:w-[50px] group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:gap-0 group-data-[collapsed=true]/sidebar:px-0"
             >
                 <svg viewBox="0 0 24 24" class="h-5 w-5 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">{!! $iconMap[$item['icon']] !!}</svg>
                 <span class="whitespace-nowrap text-[15px] font-medium transition-opacity duration-200 group-data-[collapsed=true]/sidebar:pointer-events-none group-data-[collapsed=true]/sidebar:w-0 group-data-[collapsed=true]/sidebar:overflow-hidden group-data-[collapsed=true]/sidebar:opacity-0">{{ $item['label'] }}</span>
@@ -55,7 +55,7 @@
     <div class="border-t border-white/6 p-4">
         <form method="POST" action="{{ route('logout') }}">
             @csrf
-            <button type="submit" class="flex h-[52px] w-full items-center gap-4 rounded-[14px] border border-white/8 bg-white/[0.03] px-5 text-left text-white/92 transition hover:bg-white/6 group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:px-0">
+            <button type="submit" class="flex h-[52px] w-full items-center gap-4 rounded-[14px] border border-white/8 bg-white/[0.03] px-5 text-left text-white/92 transition hover:bg-white/6 group-data-[collapsed=true]/sidebar:mx-auto group-data-[collapsed=true]/sidebar:w-[52px] group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:gap-0 group-data-[collapsed=true]/sidebar:px-0">
                 <svg viewBox="0 0 24 24" class="h-5 w-5 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                     <path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
                     <path d="m16 17 5-5-5-5M21 12H9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>

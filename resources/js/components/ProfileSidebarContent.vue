@@ -35,7 +35,16 @@ const emit = defineEmits(['close']);
     <div>
         <div class="flex flex-col items-center">
             <div class="flex h-[120px] w-[120px] items-center justify-center rounded-full bg-[radial-gradient(circle_at_30%_30%,#4156c8_0%,#33418a_55%,#27335e_100%)] xl:h-[148px] xl:w-[148px]">
-                <div class="flex h-[102px] w-[102px] items-center justify-center rounded-full bg-[#1b2340] text-[48px] font-semibold text-white xl:h-[126px] xl:w-[126px] xl:text-[60px]">
+                <img
+                    v-if="profile.avatar_url"
+                    :src="profile.avatar_url"
+                    :alt="profile.full_name || 'Profile avatar'"
+                    class="h-[102px] w-[102px] rounded-full object-cover xl:h-[126px] xl:w-[126px]"
+                >
+                <div
+                    v-else
+                    class="flex h-[102px] w-[102px] items-center justify-center rounded-full bg-[#1b2340] text-[48px] font-semibold text-white xl:h-[126px] xl:w-[126px] xl:text-[60px]"
+                >
                     {{ profile.initial || 'R' }}
                 </div>
             </div>

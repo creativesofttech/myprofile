@@ -6,7 +6,9 @@ use App\Models\Experience;
 use App\Models\Profile;
 use App\Models\Project;
 use App\Services\EducationStore;
+use App\Services\ProfileAnalyticsService;
 use App\Services\SkillsStore;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class HomeController extends Controller
@@ -14,9 +16,10 @@ class HomeController extends Controller
     public function __construct(
         private readonly EducationStore $educationStore,
         private readonly SkillsStore $skillsStore,
+        private readonly ProfileAnalyticsService $analytics,
     ) {}
 
-    public function about(): View
+    public function about(Request $request): View
     {
         $featuredProjects = Project::query()
             ->where('is_active', true)
@@ -27,13 +30,13 @@ class HomeController extends Controller
             ->values()
             ->all();
 
-        return $this->renderPage('about', 'Rukhumuddin Profile', [
+        return $this->renderPage($request, 'about', 'Rukhumuddin Profile', [
             'featuredProjects' => $featuredProjects,
             'skillGroups' => $this->skillsStore->activeGrouped(),
         ]);
     }
 
-    public function experience(): View
+    public function experience(Request $request): View
     {
         $experiences = Experience::sortChronologically(
             Experience::query()->where('is_active', true)->get()
@@ -54,12 +57,12 @@ class HomeController extends Controller
             ])
             ->all();
 
-        return $this->renderPage('experience', 'Experience — Rukhumuddin Profile', [
+        return $this->renderPage($request, 'experience', 'Experience — Rukhumuddin Profile', [
             'experiences' => $experiences,
         ]);
     }
 
-    public function education(): View
+    public function education(Request $request): View
     {
         $education = array_map(fn (array $item): array => [
             'id' => $item['id'],
@@ -70,12 +73,12 @@ class HomeController extends Controller
             'description' => $item['description'] ?? null,
         ], $this->educationStore->active());
 
-        return $this->renderPage('education', 'Education — Rukhumuddin Profile', [
+        return $this->renderPage($request, 'education', 'Education — Rukhumuddin Profile', [
             'education' => $education,
         ]);
     }
 
-    public function projects(): View
+    public function projects(Request $request): View
     {
         $projects = Project::query()
             ->where('is_active', true)
@@ -85,17 +88,17 @@ class HomeController extends Controller
             ->values()
             ->all();
 
-        return $this->renderPage('projects', 'Projects — Rukhumuddin Profile', [
+        return $this->renderPage($request, 'projects', 'Projects — Rukhumuddin Profile', [
             'projects' => $projects,
         ]);
     }
 
-    public function contact(): View
+    public function contact(Request $request): View
     {
-        return $this->renderPage('contact', 'Contact — Rukhumuddin Profile');
+        return $this->renderPage($request, 'contact', 'Contact — Rukhumuddin Profile');
     }
 
-    private function renderPage(string $page, string $pageTitle, array $data = []): View
+    private function renderPage(Request $request, string $page, string $pageTitle, array $data = []): View
     {
         $profile = Profile::query()->first();
 
@@ -103,6 +106,7 @@ class HomeController extends Controller
             'currentPage' => $page,
             'profile' => $this->formatProfile($profile),
             'featuredSkills' => $this->skillsStore->featuredForSidebar(),
+            'analyticsViewToken' => $this->analytics->recordView($request, $page),
             'skillGroups' => [],
             'featuredProjects' => [],
             'projects' => [],
@@ -153,6 +157,7 @@ class HomeController extends Controller
             'last_name' => $lastName ?: 'Rukhumuddin',
             'full_name' => $fullName,
             'initial' => strtoupper(mb_substr($initialSource, 0, 1)),
+            'avatar_url' => $profile?->avatar_path ? asset('storage/'.$profile->avatar_path) : null,
             'about_me' => $profile?->about_me ?: "I'm a passionate Full Stack Developer with a strong focus on building user-friendly web applications. I love turning ideas into real products that make a difference.",
             'experience' => $profile?->experience ?: '10+',
             'personal_email' => $profile?->personal_email ?: 'rukhumuddin.md@gmail.com',

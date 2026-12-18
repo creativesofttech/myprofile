@@ -60,5 +60,10 @@ class ProfileManagementTest extends TestCase
         $this->assertStringEndsWith('.webp', $profile->avatar_path);
         Storage::disk('public')->assertExists($profile->avatar_path);
         Storage::disk('public')->assertExists($profile->resume_path);
+
+        $this->actingAs($user->fresh())
+            ->get(route('admin.profile.edit'))
+            ->assertOk()
+            ->assertSee(asset('storage/'.$profile->avatar_path));
     }
 }

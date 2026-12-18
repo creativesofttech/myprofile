@@ -24,6 +24,7 @@ if (appRoot) {
         projects: Array.isArray(portfolioPayload.projects) ? portfolioPayload.projects : [],
         experiences: Array.isArray(portfolioPayload.experiences) ? portfolioPayload.experiences : [],
         education: Array.isArray(portfolioPayload.education) ? portfolioPayload.education : [],
+        analyticsViewToken: portfolioPayload.analyticsViewToken || null,
     }).mount('#app');
 }
 
@@ -203,6 +204,21 @@ const profileViewsCanvas = document.getElementById('profile-views-chart');
 if (profileViewsCanvas) {
     const context = profileViewsCanvas.getContext('2d');
 
+    let labels = [];
+    let values = [];
+
+    try {
+        labels = JSON.parse(profileViewsCanvas.dataset.labels || '[]');
+        values = JSON.parse(profileViewsCanvas.dataset.values || '[]');
+    } catch {
+        labels = [];
+        values = [];
+    }
+
+    const numericValues = Array.isArray(values) ? values.map((v) => Number(v) || 0) : [];
+    const maxVal = numericValues.length > 0 ? Math.max(...numericValues) : 0;
+    const suggestedMax = maxVal <= 5 ? 5 : Math.ceil(maxVal * 1.25);
+
     const gradient = context.createLinearGradient(0, 0, 0, profileViewsCanvas.height || 320);
     gradient.addColorStop(0, 'rgba(106, 99, 255, 0.38)');
     gradient.addColorStop(1, 'rgba(106, 99, 255, 0)');
@@ -210,21 +226,21 @@ if (profileViewsCanvas) {
     new Chart(context, {
         type: 'line',
         data: {
-            labels: ['May 1', 'May 7', 'May 14', 'May 21', 'May 28', 'May 31'],
+            labels: Array.isArray(labels) ? labels : [],
             datasets: [
                 {
                     label: 'Views',
-                    data: [420, 600, 760, 700, 860, 880],
+                    data: numericValues,
                     borderColor: '#7a67ff',
                     backgroundColor: gradient,
                     fill: true,
                     cubicInterpolationMode: 'monotone',
                     tension: 0.42,
-                    pointRadius: 7,
+                    pointRadius: numericValues.length > 15 ? 3 : 6,
                     pointHoverRadius: 7,
                     pointBackgroundColor: '#7a67ff',
                     pointBorderColor: '#d9d4ff',
-                    pointBorderWidth: 3,
+                    pointBorderWidth: 2,
                 },
             ],
         },
@@ -265,6 +281,8 @@ if (profileViewsCanvas) {
                         display: false,
                     },
                     ticks: {
+                        autoSkip: true,
+                        maxTicksLimit: 8,
                         color: '#9aa0b4',
                         font: {
                             family: 'Poppins, sans-serif',
@@ -273,10 +291,10 @@ if (profileViewsCanvas) {
                     },
                 },
                 y: {
-                    min: 200,
-                    max: 1000,
+                    min: 0,
+                    suggestedMax,
                     ticks: {
-                        stepSize: 200,
+                        precision: 0,
                         color: '#9aa0b4',
                         font: {
                             family: 'Poppins, sans-serif',

@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EducationController;
 use App\Http\Controllers\ExperienceController;
@@ -16,6 +18,12 @@ Route::get('/experience', [HomeController::class, 'experience'])->name('experien
 Route::get('/education', [HomeController::class, 'education'])->name('education');
 Route::get('/projects', [HomeController::class, 'projects'])->name('projects');
 Route::get('/contact', [HomeController::class, 'contact'])->name('contact');
+Route::post('/contact', [ContactController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('contact.store');
+Route::post('/analytics/duration', [AnalyticsController::class, 'recordDuration'])
+    ->middleware('throttle:30,1')
+    ->name('analytics.duration');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
@@ -91,6 +99,13 @@ Route::middleware('auth')->group(function () {
     Route::delete('/admin/skills/{id}', [SkillsController::class, 'destroy'])
         ->whereNumber('id')
         ->name('admin.skills.destroy');
+
+    Route::get('/admin/messages', [ContactController::class, 'index'])
+        ->name('admin.messages.index');
+    Route::patch('/admin/messages/{contactMessage}/read', [ContactController::class, 'markRead'])
+        ->name('admin.messages.read');
+    Route::delete('/admin/messages/{contactMessage}', [ContactController::class, 'destroy'])
+        ->name('admin.messages.destroy');
 
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 

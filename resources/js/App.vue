@@ -41,6 +41,10 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    analyticsViewToken: {
+        type: String,
+        default: null,
+    },
 });
 
 const navItems = [
@@ -207,6 +211,51 @@ const handleTrackTransitionEnd = async () => {
     }
 };
 
+let activeAccumulatedMs = 0;
+let visibleStartedAt = document.visibilityState === 'visible' ? Date.now() : null;
+let lastSentDurationSeconds = 0;
+
+const flushAnalyticsDuration = () => {
+    if (!props.analyticsViewToken) {
+        return;
+    }
+
+    const now = Date.now();
+    if (visibleStartedAt !== null) {
+        activeAccumulatedMs += now - visibleStartedAt;
+        visibleStartedAt = document.visibilityState === 'visible' ? now : null;
+    }
+
+    const seconds = Math.min(1800, Math.round(activeAccumulatedMs / 1000));
+    if (seconds <= 0 || seconds <= lastSentDurationSeconds) {
+        return;
+    }
+
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    const formData = new FormData();
+    formData.append('token', props.analyticsViewToken);
+    formData.append('duration', String(seconds));
+    if (csrfToken) {
+        formData.append('_token', csrfToken);
+    }
+
+    lastSentDurationSeconds = seconds;
+
+    if (navigator.sendBeacon) {
+        navigator.sendBeacon('/analytics/duration', formData);
+    } else {
+        fetch('/analytics/duration', { method: 'POST', body: formData, keepalive: true }).catch(() => {});
+    }
+};
+
+const onVisibilityChange = () => {
+    if (document.visibilityState === 'hidden') {
+        flushAnalyticsDuration();
+    } else if (visibleStartedAt === null) {
+        visibleStartedAt = Date.now();
+    }
+};
+
 onMounted(() => {
     if (carouselViewport.value) {
         updateSlideWidth();
@@ -216,13 +265,18 @@ onMounted(() => {
     }
     window.addEventListener('pointerup', onPointerUp);
     window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('pagehide', flushAnalyticsDuration);
 });
 
 onBeforeUnmount(() => {
+    flushAnalyticsDuration();
     stopAutoSlide();
     if (resizeObserver && carouselViewport.value) resizeObserver.unobserve(carouselViewport.value);
     window.removeEventListener('pointerup', onPointerUp);
     window.removeEventListener('keydown', onKeyDown);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+    window.removeEventListener('pagehide', flushAnalyticsDuration);
 });
 </script>
 
@@ -242,7 +296,13 @@ onBeforeUnmount(() => {
             <main class="overflow-hidden rounded-[22px] border border-[#e8eaf3] bg-white shadow-[0_12px_40px_rgba(34,49,91,0.07)] max-xl:rounded-none max-xl:border-0 max-xl:bg-transparent max-xl:shadow-none max-xl:pb-24">
                 <header class="sticky top-0 z-20 flex items-center justify-between border-b border-[#e8eaf3] bg-white/95 px-4 py-3.5 backdrop-blur xl:hidden">
                     <a href="/" :aria-label="profile.full_name || 'Home'" class="inline-flex items-center">
-                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#151e34] text-[15px] font-semibold text-white">
+                        <img
+                            v-if="profile.avatar_url"
+                            :src="profile.avatar_url"
+                            :alt="profile.full_name || 'Profile avatar'"
+                            class="h-9 w-9 shrink-0 rounded-full object-cover"
+                        >
+                        <span v-else class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#151e34] text-[15px] font-semibold text-white">
                             {{ profile.initial || 'R' }}
                         </span>
                     </a>
@@ -319,7 +379,15 @@ onBeforeUnmount(() => {
                             </div>
 
                             <div class="mx-auto flex h-[140px] w-[140px] items-center justify-center rounded-full bg-[radial-gradient(circle_at_30%_30%,#ecebff_0%,#e7e6ff_60%,#e3e0ff_100%)] sm:h-[210px] sm:w-[210px]">
-                                <div class="flex h-[120px] w-[120px] items-center justify-center rounded-full bg-[linear-gradient(180deg,#1d2438_0%,#111827_100%)] text-[56px] font-semibold text-white sm:h-[180px] sm:w-[180px] sm:text-[78px]">R</div>
+                                <img
+                                    v-if="profile.avatar_url"
+                                    :src="profile.avatar_url"
+                                    :alt="profile.full_name || 'Profile avatar'"
+                                    class="h-[120px] w-[120px] rounded-full object-cover sm:h-[180px] sm:w-[180px]"
+                                >
+                                <div v-else class="flex h-[120px] w-[120px] items-center justify-center rounded-full bg-[linear-gradient(180deg,#1d2438_0%,#111827_100%)] text-[56px] font-semibold text-white sm:h-[180px] sm:w-[180px] sm:text-[78px]">
+                                    {{ profile.initial || 'R' }}
+                                </div>
                             </div>
                         </div>
 
