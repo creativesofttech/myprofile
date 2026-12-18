@@ -16,13 +16,16 @@ Options -Indexes
     RewriteCond %{REQUEST_FILENAME} -f
     RewriteRule ^\.well-known/acme-challenge/[A-Za-z0-9_-]+$ - [L]
 
-    # Let public/.htaccess handle requests already rewritten into public/.
-    RewriteRule ^public(?:/|$) - [L]
+    # Stop rewriting once already targeting an existing file inside public/.
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^public/ - [L]
 
-    # Route root directly to Laravel's front controller to avoid directory-index 403s.
-    RewriteRule ^$ public/index.php [L]
+    # Serve existing static and symlinked assets from public/ (e.g. /build/..., /storage/...).
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteCond %{DOCUMENT_ROOT}/public/$1 -f
+    RewriteRule ^(.+)$ public/$1 [L]
 
-    # Deliberately do not bypass existing root files or directories:
-    # /composer.json and /vendor/... must never serve project files.
-    RewriteRule ^(.*)$ public/$1 [L]
+    # Route all application paths (/, /experience, /education, /projects, /contact, etc.)
+    # directly to Laravel's front controller.
+    RewriteRule ^ public/index.php [L]
 </IfModule>
