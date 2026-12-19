@@ -28,58 +28,63 @@
                         </a>
                     </div>
                 @else
-                    <div class="grid gap-6 md:grid-cols-2 2xl:grid-cols-3">
+                    <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
                         @foreach ($projects as $project)
-                            <article class="overflow-hidden rounded-[26px] border border-white/6 bg-white/[0.03] shadow-[0_20px_45px_rgba(3,8,20,0.2)]">
+                            <article class="overflow-hidden rounded-[22px] border border-white/6 bg-white/[0.03] shadow-[0_20px_45px_rgba(3,8,20,0.2)]">
                                 <div class="aspect-[16/10] bg-[#131b33]">
-                                    <img src="{{ asset('storage/' . $project->featured_image_path) }}" alt="{{ $project->project_title }}" class="h-full w-full object-cover">
+                                    <img src="{{ asset('storage/' . $project->featured_image_path) }}" alt="{{ $project->project_title }}" class="h-full w-full object-cover object-top">
                                 </div>
-                                <div class="space-y-4 p-5">
-                                    <div class="flex items-start justify-between gap-4">
-                                        <div class="min-w-0">
-                                            <div class="flex items-center gap-3">
-                                                <h3 class="truncate text-[21px] font-semibold text-white">{{ $project->project_title }}</h3>
+                                <div class="space-y-3.5 p-4">
+                                    <div class="flex flex-wrap items-start justify-between gap-2">
+                                        <div class="min-w-0 flex-1">
+                                            <div class="flex items-center gap-2">
+                                                <h3 class="truncate text-[18px] font-semibold text-white">{{ $project->project_title }}</h3>
                                                 <a
                                                     href="{{ route('admin.projects.edit', $project) }}"
-                                                    class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white/70 transition hover:bg-white/[0.08] hover:text-white"
+                                                    class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white/70 transition hover:bg-white/[0.08] hover:text-white"
                                                     aria-label="Edit {{ $project->project_title }}"
                                                 >
-                                                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                                    <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                                                         <path d="M4 20h4l9.5-9.5a2.121 2.121 0 1 0-3-3L5.5 17v3Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
                                                         <path d="m13.5 6.5 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
                                                     </svg>
                                                 </a>
                                             </div>
-                                            <div class="mt-2 flex items-center gap-3">
+                                            <div class="mt-2 flex items-center gap-2.5">
                                                 @if ($project->client_logo_path)
-                                                    <div class="flex h-9 w-9 items-center justify-center rounded-full border border-white/8 bg-[#121a31] p-1">
+                                                    <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/8 bg-[#121a31] p-1">
                                                         <img src="{{ asset('storage/' . $project->client_logo_path) }}" alt="{{ $project->client }}" class="h-full w-full rounded-full object-contain">
                                                     </div>
                                                 @endif
-                                                <p class="truncate text-[14px] text-white/58">{{ $project->client }}</p>
+                                                <p class="truncate text-[13px] text-white/58">{{ $project->client }}</p>
                                             </div>
                                         </div>
-                                        <div class="flex shrink-0 items-center gap-2">
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            @if ($project->category)
+                                                <span class="inline-flex rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1 text-[11px] font-medium text-white/80">
+                                                    {{ $project->category }}
+                                                </span>
+                                            @endif
                                             @if ($project->featured)
-                                                <span class="inline-flex rounded-full border border-[#5d66ff]/35 bg-[#232a5c] px-3 py-1.5 text-[12px] font-medium text-[#a3abff]">
+                                                <span class="inline-flex rounded-full border border-[#5d66ff]/35 bg-[#232a5c] px-2.5 py-1 text-[11px] font-medium text-[#a3abff]">
                                                     Featured
                                                 </span>
                                             @endif
-                                            <span class="{{ $project->is_active ? 'bg-[#173922] text-[#79df99]' : 'bg-[#3b2a2a] text-[#ff9a9a]' }} inline-flex shrink-0 rounded-full px-3 py-1.5 text-[12px] font-medium">
+                                            <span class="{{ $project->is_active ? 'bg-[#173922] text-[#79df99]' : 'bg-[#3b2a2a] text-[#ff9a9a]' }} inline-flex shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium">
                                                 {{ $project->is_active ? 'Active' : 'Inactive' }}
                                             </span>
                                         </div>
                                     </div>
 
                                     @if ($project->url)
-                                        <a href="{{ $project->url }}" target="_blank" class="inline-flex text-[14px] text-[#7a72ff] underline-offset-4 hover:underline">
+                                        <a href="{{ $project->url }}" target="_blank" class="block truncate text-[13px] text-[#7a72ff] underline-offset-4 hover:underline">
                                             {{ $project->url }}
                                         </a>
                                     @endif
 
-                                    <div class="flex flex-wrap gap-2">
+                                    <div class="flex flex-wrap gap-1.5">
                                         @foreach ((array) $project->tech_stack as $tech)
-                                            <span class="rounded-full border border-white/8 bg-white/[0.04] px-3 py-1.5 text-[12px] text-white/78">{{ $tech }}</span>
+                                            <span class="rounded-full border border-white/8 bg-white/[0.04] px-2.5 py-1 text-[11px] text-white/78">{{ $tech }}</span>
                                         @endforeach
                                     </div>
                                 </div>

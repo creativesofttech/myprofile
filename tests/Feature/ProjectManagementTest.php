@@ -62,6 +62,7 @@ class ProjectManagementTest extends TestCase
             'project_title' => 'Portfolio Platform',
             'url' => 'https://rukhumuddin.in',
             'client' => 'Personal Brand',
+            'category' => 'Web Application',
             'client_logo' => UploadedFile::fake()->image('logo.png', 200, 200),
             'featured_image' => UploadedFile::fake()->image('featured.png', 1200, 800),
             'tech_stack' => ['Laravel', 'Vue', 'daisyUI'],
@@ -75,6 +76,7 @@ class ProjectManagementTest extends TestCase
 
         $this->assertNotNull($project);
         $this->assertSame('Portfolio Platform', $project->project_title);
+        $this->assertSame('Web Application', $project->category);
         $this->assertTrue($project->is_active);
         $this->assertTrue($project->featured);
         $this->assertSame(['Laravel', 'Vue', 'daisyUI'], $project->tech_stack->getArrayCopy());
@@ -106,6 +108,7 @@ class ProjectManagementTest extends TestCase
             'project_title' => 'Updated Title',
             'url' => 'https://updated.example.com',
             'client' => 'Updated Client',
+            'category' => 'SaaS / CRM',
             'client_logo' => UploadedFile::fake()->image('logo.png', 200, 200),
             'featured_image' => UploadedFile::fake()->image('featured.png', 1200, 800),
             'tech_stack' => ['Laravel', 'Vue', 'Tailwind'],
@@ -118,6 +121,7 @@ class ProjectManagementTest extends TestCase
         $project->refresh();
 
         $this->assertSame('Updated Title', $project->project_title);
+        $this->assertSame('SaaS / CRM', $project->category);
         $this->assertSame('Updated Client', $project->client);
         $this->assertTrue($project->is_active);
         $this->assertTrue($project->featured);

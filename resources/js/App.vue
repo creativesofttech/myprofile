@@ -40,6 +40,10 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    projectCategories: {
+        type: Array,
+        default: () => [],
+    },
     experiences: {
         type: Array,
         default: () => [],
@@ -72,6 +76,15 @@ const navItems = [
 ];
 
 const activeNavPage = computed(() => (props.currentPage === 'blog-post' ? 'blog' : props.currentPage));
+
+const selectedProjectCategory = ref('All');
+const filteredProjects = computed(() => {
+    if (selectedProjectCategory.value === 'All') {
+        return props.projects;
+    }
+
+    return props.projects.filter((project) => project.category === selectedProjectCategory.value);
+});
 
 const contacts = computed(() => [
     { icon: 'mail', value: props.profile.personal_email || 'rukhumuddin.md@gmail.com' },
@@ -552,17 +565,36 @@ onBeforeUnmount(() => {
                 <EducationSection v-else-if="currentPage === 'education'" :education="education" />
 
                 <section v-else-if="currentPage === 'projects'" class="px-4 pb-8 pt-5 sm:px-6 md:px-8 xl:px-8 xl:py-8">
-                    <div class="flex items-center gap-4">
-                        <div class="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[#f1efff] text-[#6a63ff]">
-                            <AppIcon name="folder" class="h-5 w-5" />
+                    <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                        <div class="flex items-center gap-4">
+                            <div class="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[#f1efff] text-[#6a63ff]">
+                                <AppIcon name="folder" class="h-5 w-5" />
+                            </div>
+                            <div>
+                                <h2 class="text-[12px] font-semibold uppercase tracking-[0.34em] text-[#1f2a44]">Projects</h2>
+                                <p class="mt-1 text-[14px] text-[#66738f]">All active projects and client work.</p>
+                            </div>
                         </div>
-                        <div>
-                            <h2 class="text-[12px] font-semibold uppercase tracking-[0.34em] text-[#1f2a44]">Projects</h2>
-                            <p class="mt-1 text-[14px] text-[#66738f]">All active projects and client work.</p>
+
+                        <div v-if="projectCategories.length > 0" class="flex flex-wrap items-center gap-2">
+                            <button
+                                v-for="category in ['All', ...projectCategories]"
+                                :key="category"
+                                type="button"
+                                @click="selectedProjectCategory = category"
+                                :class="
+                                    selectedProjectCategory === category
+                                        ? 'border-[#5f67ff] bg-[#5f67ff] text-white shadow-[0_8px_18px_rgba(95,103,255,0.22)]'
+                                        : 'border-[#e4e8f3] bg-white text-[#4b587c] hover:border-[#5f67ff]/50 hover:text-[#5f67ff]'
+                                "
+                                class="rounded-full border px-4 py-1.5 text-[13px] font-medium transition"
+                            >
+                                {{ category }}
+                            </button>
                         </div>
                     </div>
                     <FeaturedProjectsList
-                        :projects="projects"
+                        :projects="filteredProjects"
                         variant="grid"
                         :show-featured-badge="true"
                         empty-text="No active projects available yet."

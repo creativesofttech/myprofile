@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
     'project_title',
     'url',
     'client',
+    'category',
     'client_logo_path',
     'featured_image_path',
     'tech_stack',
@@ -18,6 +19,15 @@ use Illuminate\Database\Eloquent\Model;
 ])]
 class Project extends Model
 {
+    public const SUGGESTED_CATEGORIES = [
+        'Business',
+        'Ecommerce',
+        'SaaS / CRM',
+        'Web Application',
+        'API & Backend',
+        'AI & Automation',
+    ];
+
     protected function casts(): array
     {
         return [

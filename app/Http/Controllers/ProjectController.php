@@ -66,6 +66,7 @@ class ProjectController extends Controller
             'project_title' => ['required', 'string', 'max:255'],
             'url' => ['nullable', 'url:http,https', 'max:255'],
             'client' => ['required', 'string', 'max:255'],
+            'category' => ['nullable', 'string', 'max:80'],
             'client_logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,svg', 'max:5120'],
             'featured_image' => [$featuredImageRequired ? 'required' : 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'tech_stack' => ['required', 'array', 'min:1'],
@@ -77,6 +78,7 @@ class ProjectController extends Controller
 
     private function buildProjectPayload(Request $request, array $validated, ?Project $project = null): array
     {
+        $validated['category'] = trim((string) ($validated['category'] ?? '')) ?: null;
         $validated['tech_stack'] = collect($validated['tech_stack'])
             ->map(fn (string $item) => trim($item))
             ->filter()

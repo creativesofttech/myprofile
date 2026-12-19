@@ -84,7 +84,17 @@
                                     <input id="client" name="client" type="text" value="{{ old('client', $project->client) }}" class="{{ $inputClass }}" />
                                     @error('client')<p class="mt-2 text-[13px] text-[#ff8a8a]">{{ $message }}</p>@enderror
                                 </div>
-                                <div class="md:col-span-2">
+                                <div>
+                                    <label for="category" class="mb-2 block text-[14px] font-medium text-white/82">Category <span class="text-white/35">(Optional)</span></label>
+                                    <input id="category" name="category" type="text" list="project-category-options" value="{{ old('category', $project->category) }}" placeholder="Business, Ecommerce, SaaS / CRM..." class="{{ $inputClass }}" />
+                                    <datalist id="project-category-options">
+                                        @foreach (\App\Models\Project::SUGGESTED_CATEGORIES as $suggestedCategory)
+                                            <option value="{{ $suggestedCategory }}"></option>
+                                        @endforeach
+                                    </datalist>
+                                    @error('category')<p class="mt-2 text-[13px] text-[#ff8a8a]">{{ $message }}</p>@enderror
+                                </div>
+                                <div>
                                     <label for="url" class="mb-2 block text-[14px] font-medium text-white/82">URL <span class="text-white/35">(Optional)</span></label>
                                     <input id="url" name="url" type="url" value="{{ old('url', $project->url) }}" class="{{ $inputClass }}" />
                                     @error('url')<p class="mt-2 text-[13px] text-[#ff8a8a]">{{ $message }}</p>@enderror

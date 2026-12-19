@@ -23,6 +23,7 @@ if (appRoot) {
         featuredProjects: Array.isArray(portfolioPayload.featuredProjects) ? portfolioPayload.featuredProjects : [],
         recentPosts: Array.isArray(portfolioPayload.recentPosts) ? portfolioPayload.recentPosts : [],
         projects: Array.isArray(portfolioPayload.projects) ? portfolioPayload.projects : [],
+        projectCategories: Array.isArray(portfolioPayload.projectCategories) ? portfolioPayload.projectCategories : [],
         experiences: Array.isArray(portfolioPayload.experiences) ? portfolioPayload.experiences : [],
         education: Array.isArray(portfolioPayload.education) ? portfolioPayload.education : [],
         blogData: portfolioPayload.blogData || null,

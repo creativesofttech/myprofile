@@ -110,8 +110,16 @@ class HomeController extends Controller
             ->values()
             ->all();
 
+        $projectCategories = collect($projects)
+            ->pluck('category')
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
         return $this->renderPage($request, 'projects', 'Projects — Rukhumuddin Profile', [
             'projects' => $projects,
+            'projectCategories' => $projectCategories,
             'seoContext' => [
                 'projectTitles' => array_values(array_unique(array_filter(array_column($projects, 'title')))),
             ],
@@ -273,6 +281,7 @@ class HomeController extends Controller
             'featuredProjects' => [],
             'recentPosts' => [],
             'projects' => [],
+            'projectCategories' => [],
             'experiences' => [],
             'education' => [],
             'blogData' => null,
@@ -359,6 +368,7 @@ class HomeController extends Controller
             'id' => $project->id,
             'title' => $project->project_title,
             'client' => $project->client,
+            'category' => $project->category,
             'url' => $project->url,
             'featured' => (bool) $project->featured,
             'featured_image_url' => $project->featured_image_path
