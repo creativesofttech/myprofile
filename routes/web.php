@@ -11,6 +11,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EducationController;
 use App\Http\Controllers\ExperienceController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PageSeoController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\SkillsController;
@@ -148,6 +149,13 @@ Route::middleware('auth')->group(function () {
     Route::delete('/admin/blog-tags/{id}', [BlogTagController::class, 'destroy'])
         ->whereNumber('id')
         ->name('admin.blog-tags.destroy');
+
+    Route::get('/admin/seo', [PageSeoController::class, 'edit'])
+        ->name('admin.seo.edit');
+    Route::put('/admin/seo/{page}', [PageSeoController::class, 'update'])
+        ->name('admin.seo.update');
+    Route::delete('/admin/seo/{page}', [PageSeoController::class, 'reset'])
+        ->name('admin.seo.reset');
 
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 

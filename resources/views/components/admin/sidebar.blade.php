@@ -23,7 +23,7 @@
                 ['key' => 'blog-tags', 'label' => 'Tags', 'href' => route('admin.blog-tags.index')],
             ],
         ],
-        ['key' => 'settings', 'label' => 'Settings', 'icon' => 'settings', 'href' => '#'],
+        ['key' => 'settings', 'label' => 'SEO Settings', 'icon' => 'settings', 'href' => route('admin.seo.edit')],
     ];
 
     $iconMap = [

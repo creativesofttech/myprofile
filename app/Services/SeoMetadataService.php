@@ -12,7 +12,10 @@ use Illuminate\Support\Str;
 /** Manages persisted per-entity SEO metadata and fallback resolution. */
 class SeoMetadataService
 {
-    public function __construct(private readonly WebpImageService $images) {}
+    public function __construct(
+        private readonly WebpImageService $images,
+        private readonly PageSeoStore $pageSeoStore,
+    ) {}
 
     public function find(string $entityType, string $entityKey): ?SeoMetadata
     {
@@ -175,21 +178,65 @@ class SeoMetadataService
     }
 
     /**
-     * Resolve rendered <meta> / OpenGraph / Twitter values for a public portfolio page.
+     * Save per-page SEO overrides to JSON storage without touching the database.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    public function savePage(
+        string $page,
+        array $data,
+        ?UploadedFile $ogImage = null,
+        ?UploadedFile $twitterImage = null,
+    ): array {
+        $existing = $this->pageSeoStore->find($page) ?? [];
+        $oldOg = $existing['og_image'] ?? null;
+        $oldTw = $existing['twitter_image'] ?? null;
+        $removeOg = (bool) ($data['remove_og_image'] ?? false);
+        $removeTw = (bool) ($data['remove_twitter_image'] ?? false);
+
+        unset($data['remove_og_image'], $data['remove_twitter_image'], $data['og_image'], $data['twitter_image']);
+
+        $data['og_image_source'] = $data['og_image_source'] ?? 'default';
+        $data['twitter_use_og'] = (bool) ($data['twitter_use_og'] ?? true);
+        $data['twitter_image_source'] = $data['twitter_image_source'] ?? 'og';
+
+        if ($ogImage) {
+            $data['og_image'] = $this->images->store($ogImage, 'seo');
+        } elseif ($removeOg) {
+            $data['og_image'] = null;
+        }
+
+        if ($twitterImage) {
+            $data['twitter_image'] = $this->images->store($twitterImage, 'seo');
+        } elseif ($removeTw) {
+            $data['twitter_image'] = null;
+        }
+
+        $saved = $this->pageSeoStore->save($page, $data);
+
+        if (($ogImage || $removeOg) && is_string($oldOg) && $oldOg !== '') {
+            Storage::disk('public')->delete($oldOg);
+        }
+
+        if (($twitterImage || $removeTw) && is_string($oldTw) && $oldTw !== '') {
+            Storage::disk('public')->delete($oldTw);
+        }
+
+        return $saved;
+    }
+
+    /**
+     * Dynamic fallback SEO values for a public page (used both publicly and as admin placeholders).
      *
      * @param  array<string, mixed>  $context
-     * @return array<string, string|null>
+     * @return array<string, string>
      */
-    public function resolveForPage(string $page, ?Profile $profile = null, array $context = []): array
+    public function defaultPageValues(string $page, ?Profile $profile = null, array $context = []): array
     {
         $fullName = trim(($profile?->first_name ?? '').' '.($profile?->last_name ?? '')) ?: 'MD Rukhumuddin';
         $experienceYears = trim((string) ($profile?->experience ?: '10+'));
         $city = trim((string) ($profile?->city ?: 'Hyderabad'));
-        $isBlogPage = $page === 'blog';
-        $brandedOgImage = asset('images/og-default.jpg');
-        $defaultImage = $isBlogPage
-            ? ($profile?->avatar_path ? asset('storage/'.$profile->avatar_path) : null)
-            : $brandedOgImage;
 
         $aboutFallback = "Portfolio of {$fullName}, Full Stack Developer & Tech Lead in {$city} with {$experienceYears} years experience building Laravel, PHP, Vue.js, Nuxt.js, MySQL, and AI-powered web platforms.";
         $aboutSummary = trim((string) ($profile?->about_me ?? '')) !== ''
@@ -235,29 +282,63 @@ class SeoMetadataService
             ],
         ];
 
-        $base = $defaults[$page] ?? $defaults['about'];
-        $stored = $this->find('page', $page);
+        return $defaults[$page] ?? $defaults['about'];
+    }
 
-        $metaTitle = trim((string) ($stored?->meta_title ?: $base['title']));
-        $metaDescription = trim((string) ($stored?->meta_description ?: $base['description']));
-        $metaKeywords = trim((string) ($stored?->meta_keywords ?: $base['keywords']));
+    /**
+     * Resolve rendered <meta> / OpenGraph / Twitter values for a public portfolio page.
+     *
+     * @param  array<string, mixed>  $context
+     * @return array<string, string|null>
+     */
+    public function resolveForPage(string $page, ?Profile $profile = null, array $context = []): array
+    {
+        $fullName = trim(($profile?->first_name ?? '').' '.($profile?->last_name ?? '')) ?: 'MD Rukhumuddin';
+        $isBlogPage = $page === 'blog';
+        $avatarUrl = $profile?->avatar_path ? asset('storage/'.$profile->avatar_path) : null;
+        $brandedOgImage = asset('images/og-default.jpg');
+        $defaultImage = $isBlogPage ? $avatarUrl : $brandedOgImage;
 
-        $ogTitle = trim((string) ($stored?->og_title ?: $metaTitle));
-        $ogDescription = trim((string) ($stored?->og_description ?: $metaDescription));
-        $ogImage = $stored?->og_image_source === 'custom'
-            ? ($stored->og_image_url ?: $defaultImage)
-            : $defaultImage;
+        $base = $this->defaultPageValues($page, $profile, $context);
+        $stored = $this->pageSeoStore->find($page);
 
-        $twitterUseOg = $stored ? (bool) $stored->twitter_use_og : true;
-        $twitterTitle = $twitterUseOg ? $ogTitle : trim((string) ($stored?->twitter_title ?: $ogTitle));
-        $twitterDescription = $twitterUseOg ? $ogDescription : trim((string) ($stored?->twitter_description ?: $ogDescription));
+        $metaTitle = trim((string) (($stored['meta_title'] ?? '') ?: $base['title']));
+        $metaDescription = trim((string) (($stored['meta_description'] ?? '') ?: $base['description']));
+        $metaKeywords = trim((string) (($stored['meta_keywords'] ?? '') ?: $base['keywords']));
+
+        $ogTitle = trim((string) (($stored['og_title'] ?? '') ?: $metaTitle));
+        $ogDescription = trim((string) (($stored['og_description'] ?? '') ?: $metaDescription));
+
+        $ogSource = (string) ($stored['og_image_source'] ?? 'default');
+        $customOgUrl = ! empty($stored['og_image']) ? asset('storage/'.$stored['og_image']) : null;
+        $ogImage = match ($ogSource) {
+            'custom' => $customOgUrl ?: $defaultImage,
+            'avatar' => $avatarUrl ?: $defaultImage,
+            default => $defaultImage,
+        };
+
+        $twitterUseOg = array_key_exists('twitter_use_og', $stored ?? []) ? (bool) $stored['twitter_use_og'] : true;
+        $twitterTitle = $twitterUseOg ? $ogTitle : trim((string) (($stored['twitter_title'] ?? '') ?: $ogTitle));
+        $twitterDescription = $twitterUseOg ? $ogDescription : trim((string) (($stored['twitter_description'] ?? '') ?: $ogDescription));
         $twitterImage = $ogImage;
 
-        if (! $twitterUseOg && $stored?->twitter_image_source === 'custom') {
-            $twitterImage = $stored->twitter_image_url ?: $ogImage;
+        if (! $twitterUseOg) {
+            $twitterSource = (string) ($stored['twitter_image_source'] ?? 'og');
+            $customTwUrl = ! empty($stored['twitter_image']) ? asset('storage/'.$stored['twitter_image']) : null;
+            $twitterImage = match ($twitterSource) {
+                'custom' => $customTwUrl ?: $ogImage,
+                'avatar' => $avatarUrl ?: $ogImage,
+                default => $ogImage,
+            };
         }
 
         $usesBrandedDefault = ! $isBlogPage && $ogImage === $brandedOgImage;
+        $ogImageType = match (strtolower(pathinfo((string) $ogImage, PATHINFO_EXTENSION))) {
+            'jpg', 'jpeg' => 'image/jpeg',
+            'png' => 'image/png',
+            'webp' => 'image/webp',
+            default => null,
+        };
 
         return [
             'title' => $metaTitle,
@@ -269,7 +350,7 @@ class SeoMetadataService
             'og_description' => $ogDescription,
             'og_image' => $ogImage,
             'og_image_secure_url' => $ogImage && str_starts_with($ogImage, 'https://') ? $ogImage : null,
-            'og_image_type' => $usesBrandedDefault ? 'image/jpeg' : null,
+            'og_image_type' => $ogImageType,
             'og_image_width' => $usesBrandedDefault ? '1200' : null,
             'og_image_height' => $usesBrandedDefault ? '630' : null,
             'og_image_alt' => $ogImage ? $ogTitle : null,
