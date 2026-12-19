@@ -193,13 +193,32 @@ const updateSlideWidth = () => {
 };
 
 const stopAutoSlide = () => {
-    if (autoSlideTimer) clearInterval(autoSlideTimer);
+    if (autoSlideTimer) {
+        clearInterval(autoSlideTimer);
+        autoSlideTimer = null;
+    }
+};
+
+const normalizeSlidePosition = async () => {
+    const len = whatIDo.length;
+    if (currentSlide.value >= len * 3 || currentSlide.value < len * 2) {
+        isInstantReset.value = true;
+        currentSlide.value = len * 2 + ((((currentSlide.value - len * 2) % len) + len) % len);
+        await nextTick();
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            isInstantReset.value = false;
+        }));
+    }
 };
 
 const startAutoSlide = () => {
     stopAutoSlide();
-    autoSlideTimer = setInterval(() => {
-        if (!isHovered.value && !isDragging.value) currentSlide.value += 1;
+    autoSlideTimer = setInterval(async () => {
+        if (document.hidden || isHovered.value || isDragging.value) return;
+        if (currentSlide.value >= whatIDo.length * 3) {
+            await normalizeSlidePosition();
+        }
+        currentSlide.value += 1;
     }, 2600);
 };
 
@@ -223,23 +242,12 @@ const onPointerUp = () => {
     dragOffset.value = 0;
 };
 
-const handleTrackTransitionEnd = async () => {
-    const len = whatIDo.length;
-    if (currentSlide.value >= len * 3) {
-        isInstantReset.value = true;
-        currentSlide.value -= len;
-        await nextTick();
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-            isInstantReset.value = false;
-        }));
-    } else if (currentSlide.value < len * 2) {
-        isInstantReset.value = true;
-        currentSlide.value += len;
-        await nextTick();
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-            isInstantReset.value = false;
-        }));
+const handleTrackTransitionEnd = async (event) => {
+    if (event && (event.target !== event.currentTarget || (event.propertyName && event.propertyName !== 'transform'))) {
+        return;
     }
+
+    await normalizeSlidePosition();
 };
 
 let activeAccumulatedMs = 0;
@@ -281,9 +289,17 @@ const flushAnalyticsDuration = () => {
 
 const onVisibilityChange = () => {
     if (document.visibilityState === 'hidden') {
+        stopAutoSlide();
         flushAnalyticsDuration();
-    } else if (visibleStartedAt === null) {
-        visibleStartedAt = Date.now();
+    } else {
+        if (visibleStartedAt === null) {
+            visibleStartedAt = Date.now();
+        }
+        if (carouselViewport.value) {
+            updateSlideWidth();
+            normalizeSlidePosition();
+            startAutoSlide();
+        }
     }
 };
 
