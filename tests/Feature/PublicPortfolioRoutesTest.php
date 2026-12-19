@@ -7,12 +7,33 @@ use App\Models\Experience;
 use App\Models\Profile;
 use App\Models\Project;
 use App\Models\User;
+use App\Services\PageSeoStore;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
 class PublicPortfolioRoutesTest extends TestCase
 {
     use RefreshDatabase;
+
+    private string $tempSeoPath;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->tempSeoPath = storage_path('framework/testing/public-routes-seo-'.uniqid().'.json');
+        $this->app->instance(PageSeoStore::class, new PageSeoStore($this->tempSeoPath));
+    }
+
+    protected function tearDown(): void
+    {
+        if (File::exists($this->tempSeoPath)) {
+            File::delete($this->tempSeoPath);
+        }
+
+        parent::tearDown();
+    }
 
     public function test_all_public_tab_routes_return_successful_responses_with_correct_page_context(): void
     {

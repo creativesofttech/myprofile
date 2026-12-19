@@ -46,18 +46,21 @@
                         name="search"
                         value="{{ $search }}"
                         placeholder="Search post titles or slugs..."
-                        class="h-[46px] w-full max-w-xs rounded-[14px] border border-white/8 bg-white/[0.04] px-4 text-[14px] text-white outline-none transition placeholder:text-white/38 focus:border-[#5d66ff]"
+                        class="h-[58px] w-full max-w-xs rounded-[18px] border border-white/8 bg-white/[0.04] px-4 text-[14px] text-white outline-none transition placeholder:text-white/38 focus:border-[#5d66ff]"
                     >
-                    <select
-                        name="status"
-                        onchange="this.form.submit()"
-                        class="h-[46px] rounded-[14px] border border-white/8 bg-[#161e34] px-4 text-[14px] text-white outline-none transition focus:border-[#5d66ff]"
-                    >
-                        <option value="" @selected($status === '')>All statuses</option>
-                        <option value="published" @selected($status === 'published')>Published</option>
-                        <option value="draft" @selected($status === 'draft')>Draft</option>
-                    </select>
-                    <button type="submit" class="inline-flex h-[46px] items-center justify-center rounded-[14px] border border-white/10 bg-white/[0.05] px-4 text-[14px] font-medium text-white/85 transition hover:bg-white/[0.09]">
+                    <div class="w-[190px]">
+                        <select
+                            name="status"
+                            data-custom-select
+                            onchange="this.form.submit()"
+                            class="h-[58px] w-full rounded-[18px] border border-white/8 bg-[#161e34] px-4 text-[15px] text-white outline-none transition focus:border-[#5d66ff]"
+                        >
+                            <option value="" @selected($status === '')>All statuses</option>
+                            <option value="published" @selected($status === 'published')>Published</option>
+                            <option value="draft" @selected($status === 'draft')>Draft</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="inline-flex h-[58px] items-center justify-center rounded-[18px] border border-white/10 bg-white/[0.05] px-5 text-[14px] font-medium text-white/85 transition hover:bg-white/[0.09]">
                         Filter
                     </button>
                     @if ($search !== '' || $status !== '')

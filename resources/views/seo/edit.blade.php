@@ -148,7 +148,7 @@
                                         maxlength="255"
                                         value="{{ old('og_title', $stored['og_title'] ?? '') }}"
                                         placeholder="Defaults to Meta Title"
-                                        class="h-[48px] w-full rounded-[14px] border border-white/8 bg-white/[0.04] px-4 text-[14px] text-white outline-none transition placeholder:text-white/32 focus:border-[#5d66ff]"
+                                        class="h-[58px] w-full rounded-[18px] border border-white/8 bg-white/[0.04] px-4 text-[14px] text-white outline-none transition placeholder:text-white/32 focus:border-[#5d66ff]"
                                     >
                                 </div>
 
@@ -157,7 +157,8 @@
                                     <select
                                         id="page-og-image-source"
                                         name="og_image_source"
-                                        class="h-[48px] w-full rounded-[14px] border border-white/8 bg-[#161e34] px-4 text-[14px] text-white outline-none transition focus:border-[#5d66ff]"
+                                        data-custom-select
+                                        class="h-[58px] w-full rounded-[18px] border border-white/8 bg-[#161e34] px-4 text-[15px] text-white outline-none transition focus:border-[#5d66ff]"
                                     >
                                         <option value="default" @selected($ogImageSource === 'default')>{{ $selectedPage === 'blog' ? 'Profile Avatar (default)' : 'Branded OG Banner (og-default.jpg)' }}</option>
                                         <option value="avatar" @selected($ogImageSource === 'avatar')>Profile Avatar</option>
@@ -210,7 +211,7 @@
                                             type="text"
                                             maxlength="255"
                                             value="{{ old('twitter_title', $stored['twitter_title'] ?? '') }}"
-                                            class="h-[48px] w-full rounded-[14px] border border-white/8 bg-white/[0.04] px-4 text-[14px] text-white outline-none transition focus:border-[#5d66ff]"
+                                            class="h-[58px] w-full rounded-[18px] border border-white/8 bg-white/[0.04] px-4 text-[14px] text-white outline-none transition focus:border-[#5d66ff]"
                                         >
                                     </div>
                                     <div>
@@ -218,7 +219,8 @@
                                         <select
                                             id="page-twitter-image-source"
                                             name="twitter_image_source"
-                                            class="h-[48px] w-full rounded-[14px] border border-white/8 bg-[#161e34] px-4 text-[14px] text-white outline-none transition focus:border-[#5d66ff]"
+                                            data-custom-select
+                                            class="h-[58px] w-full rounded-[18px] border border-white/8 bg-[#161e34] px-4 text-[15px] text-white outline-none transition focus:border-[#5d66ff]"
                                         >
                                             <option value="og" @selected($twitterImageSource === 'og')>Same as OG image</option>
                                             <option value="avatar" @selected($twitterImageSource === 'avatar')>Profile Avatar</option>

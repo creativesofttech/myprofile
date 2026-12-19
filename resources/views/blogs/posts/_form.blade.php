@@ -229,7 +229,7 @@
                                     maxlength="255"
                                     value="{{ old('seo.og_title', $seo->og_title ?? '') }}"
                                     placeholder="Defaults to meta title"
-                                    class="h-[48px] w-full rounded-[14px] border border-white/8 bg-white/[0.04] px-4 text-[14px] text-white outline-none transition placeholder:text-white/35 focus:border-[#5d66ff]"
+                                    class="h-[58px] w-full rounded-[18px] border border-white/8 bg-white/[0.04] px-4 text-[14px] text-white outline-none transition placeholder:text-white/35 focus:border-[#5d66ff]"
                                 >
                             </div>
                             <div>
@@ -237,7 +237,8 @@
                                 <select
                                     id="seo-og-image-source"
                                     name="seo[og_image_source]"
-                                    class="h-[48px] w-full rounded-[14px] border border-white/8 bg-[#161e34] px-4 text-[14px] text-white outline-none transition focus:border-[#5d66ff]"
+                                    data-custom-select
+                                    class="h-[58px] w-full rounded-[18px] border border-white/8 bg-[#161e34] px-4 text-[15px] text-white outline-none transition focus:border-[#5d66ff]"
                                 >
                                     <option value="default" @selected($ogImageSource === 'default')>Site default</option>
                                     <option value="featured" @selected($ogImageSource === 'featured')>Featured image</option>
@@ -290,7 +291,7 @@
                                         type="text"
                                         maxlength="255"
                                         value="{{ old('seo.twitter_title', $seo->twitter_title ?? '') }}"
-                                        class="h-[48px] w-full rounded-[14px] border border-white/8 bg-white/[0.04] px-4 text-[14px] text-white outline-none transition focus:border-[#5d66ff]"
+                                        class="h-[58px] w-full rounded-[18px] border border-white/8 bg-white/[0.04] px-4 text-[14px] text-white outline-none transition focus:border-[#5d66ff]"
                                     >
                                 </div>
                                 <div>
@@ -298,7 +299,8 @@
                                     <select
                                         id="seo-twitter-image-source"
                                         name="seo[twitter_image_source]"
-                                        class="h-[48px] w-full rounded-[14px] border border-white/8 bg-[#161e34] px-4 text-[14px] text-white outline-none transition focus:border-[#5d66ff]"
+                                        data-custom-select
+                                        class="h-[58px] w-full rounded-[18px] border border-white/8 bg-[#161e34] px-4 text-[15px] text-white outline-none transition focus:border-[#5d66ff]"
                                     >
                                         <option value="og" @selected($twitterImageSource === 'og')>Same as OG image</option>
                                         <option value="featured" @selected($twitterImageSource === 'featured')>Featured image</option>
@@ -342,7 +344,8 @@
                 <select
                     id="blog-status"
                     name="status"
-                    class="h-[48px] w-full rounded-[14px] border border-white/8 bg-[#161e34] px-4 text-[14px] text-white outline-none transition focus:border-[#5d66ff]"
+                    data-custom-select
+                    class="h-[58px] w-full rounded-[18px] border border-white/8 bg-[#161e34] px-4 text-[15px] text-white outline-none transition focus:border-[#5d66ff]"
                 >
                     <option value="draft" @selected($statusValue === 'draft')>Draft</option>
                     <option value="published" @selected($statusValue === 'published')>Published</option>
