@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\BlogPost;
 use App\Models\Experience;
 use App\Models\Profile;
 use App\Models\Project;
@@ -165,6 +166,50 @@ class PublicPortfolioRoutesTest extends TestCase
                 && $payload['profile']['personal_email'] === 'personal@example.com'
                 && $payload['profile']['professional_email'] === 'work@example.com'
                 && $payload['profile']['github_account'] === 'https://github.com/example';
+        });
+    }
+
+    public function test_home_route_limits_featured_projects_to_four_and_recent_posts_to_three(): void
+    {
+        foreach (range(1, 6) as $index) {
+            Project::query()->create([
+                'project_title' => "Featured Project {$index}",
+                'client' => "Client {$index}",
+                'featured_image_path' => "projects/p{$index}.webp",
+                'tech_stack' => ['Laravel'],
+                'is_active' => true,
+                'featured' => true,
+            ]);
+        }
+
+        foreach (range(1, 5) as $index) {
+            BlogPost::query()->create([
+                'title' => "Published Article {$index}",
+                'slug' => "published-article-{$index}",
+                'intro' => "Summary {$index}",
+                'content' => '<p>Body</p>',
+                'status' => 'published',
+                'published_at' => now()->subHours(10 - $index),
+            ]);
+        }
+
+        BlogPost::query()->create([
+            'title' => 'Draft Article',
+            'slug' => 'draft-article',
+            'intro' => 'Draft summary',
+            'content' => '<p>Draft body</p>',
+            'status' => 'draft',
+            'published_at' => null,
+        ]);
+
+        $response = $this->get(route('home'));
+
+        $response->assertOk();
+        $response->assertViewHas('portfolioPayload', function (array $payload): bool {
+            $postSlugs = array_column($payload['recentPosts'], 'slug');
+
+            return count($payload['featuredProjects']) === 4
+                && $postSlugs === ['published-article-5', 'published-article-4', 'published-article-3'];
         });
     }
 }

@@ -1,0 +1,22 @@
+<h2>Designing Contracts Around Real Consumer Workflows</h2>
+<p>Whether an API serves a web frontend, a mobile application, or third-party webhooks, stability begins with predictable request and response contracts. Over-fetching raw database columns couples clients tightly to schema internals and makes future refactoring risky.</p>
+
+<h2>Consistent Validation, Pagination, and Error Shapes</h2>
+<p>Every public or authenticated endpoint should validate input at the boundary using dedicated request classes or schema validators, returning clear field-level errors alongside consistent HTTP status codes.</p>
+<ul>
+  <li><strong>Bounded Pagination:</strong> Clamp <code>per_page</code> parameters on list endpoints to protect database memory under burst traffic.</li>
+  <li><strong>Explicit Projections:</strong> Return only the columns each list card or detail screen actually consumes.</li>
+  <li><strong>Idempotency on Writes:</strong> Guard webhook handlers and payment or sync endpoints with idempotency keys so retries never duplicate records.</li>
+</ul>
+
+<h2>MySQL Indexing and Query Optimization</h2>
+<p>Most slow API responses come down to missing composite indexes or accidental N+1 relationship queries. Designing indexes around actual <code>WHERE</code> and <code>ORDER BY</code> clauses keeps latency flat as tables grow from thousands to millions of rows.</p>
+<pre><code>// Eager-load relationships and project minimal columns
+$posts = BlogPost::query()
+    -&gt;published()
+    -&gt;with(['categories:id,name,slug', 'tags:id,name,slug'])
+    -&gt;orderByDesc('published_at')
+    -&gt;paginate(15);</code></pre>
+
+<h2>Security and Observability</h2>
+<p>Enforce strict role and permission checks per action, apply rate limiting on authentication and contact submission routes, sanitize any rich-text HTML stored from editors, and log slow queries so bottlenecks are caught before users feel them.</p>

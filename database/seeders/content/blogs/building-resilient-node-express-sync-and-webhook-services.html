@@ -1,0 +1,19 @@
+<h2>Why Node.js Excels at I/O-Heavy Sync Services</h2>
+<p>Modern SaaS products rarely live in isolation—they pull banking transactions from APIs like Plaid, sync events with Firebase, process incoming webhooks, and trigger renewal alerts. Node.js and Express shine in these I/O-bound workloads thanks to non-blocking async execution and lightweight JSON handling.</p>
+
+<h2>Structuring Express Services for Reliability</h2>
+<p>Treating background sync workers and Express routes as cleanly separated layers prevents retry storms and partial updates when upstream APIs throttle or timeout.</p>
+<ul>
+  <li><strong>Signature Verification First:</strong> Verify webhook signatures against raw request bodies before parsing or queuing events.</li>
+  <li><strong>Exponential Backoff:</strong> Wrap third-party sync calls in bounded retries with jitter instead of hammering rate-limited endpoints.</li>
+  <li><strong>Cursor-Based Syncing:</strong> Persist sync cursors atomically per account so interrupted transaction pulls resume cleanly without gaps.</li>
+</ul>
+
+<pre><code>export async function syncAccountTransactions(accountId, cursor) {
+  const response = await fetchUpdatesWithRetry(accountId, cursor);
+  await persistBatchTransactionally(response.added, response.modified);
+  await saveCursor(accountId, response.nextCursor);
+}</code></pre>
+
+<h2>Monitoring Health and Preventing Memory Leaks</h2>
+<p>Always enforce request timeouts on outbound HTTP clients, avoid unbounded in-memory arrays during large batch jobs, and expose lightweight readiness endpoints so process managers and orchestrators can restart stalled workers safely.</p>

@@ -1,0 +1,24 @@
+<h2>Why Architecture Matters Before Components Scale</h2>
+<p>Small frontend prototypes move quickly when components fetch their own data and manage local flags inline. Once an application grows into multi-step dashboards, customer portals, and filterable workspaces, tangled state and oversized components become the main source of regressions. A clear frontend architecture keeps UI primitives predictable, fast, and easy to refactor.</p>
+
+<h2>Structuring Vue 3 and Nuxt.js Modules</h2>
+<p>Separating presentational components from page orchestration makes complex views maintainable. In Nuxt.js and Vue 3 projects, keeping layout shells, reusable UI primitives, and domain composables cleanly bounded prevents business logic from leaking into markup.</p>
+<ul>
+  <li><strong>Feature Sections vs. Primitives:</strong> Keep buttons, badges, inputs, and icons stateless while dedicated section components coordinate page flows.</li>
+  <li><strong>Typed Props &amp; Computed State:</strong> Derive filtered lists, active tabs, and empty states with <code>computed()</code> rather than duplicating state in watchers.</li>
+  <li><strong>SSR &amp; Payload Hydration:</strong> Fetch critical route data cleanly on the server so search engines and first-paint users see real markup immediately.</li>
+</ul>
+
+<pre><code>const filteredItems = computed(() =&gt; {
+  const query = search.value.trim().toLowerCase();
+  return items.value.filter((item) =&gt;
+    !query || item.title.toLowerCase().includes(query)
+  );
+});</code></pre>
+
+<h2>Utility-First Styling with Tailwind CSS</h2>
+<p>Tailwind CSS removes stylesheet bloat when paired with consistent design tokens. Instead of writing one-off CSS overrides for every screen, standardizing spacing scales, surface borders, and dark/light surface variables keeps UI consistent across dashboards and public pages.</p>
+<blockquote>Great UI performance starts with shipping minimal CSS, avoiding layout shifts on hydration, and reserving animations for GPU-friendly transform and opacity properties.</blockquote>
+
+<h2>Performance Checks Before Every Release</h2>
+<p>Before shipping frontend builds to production, inspect bundle sizes, lazy-load heavy charts or rich-text editors only on routes that need them, compress images to WebP, and verify keyboard accessibility and responsive breakpoints from 375px mobile up to 1440px desktop.</p>

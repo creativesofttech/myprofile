@@ -1,0 +1,19 @@
+<h2>Treating LLM Pipelines Like Distributed Systems</h2>
+<p>Putting a single prompt behind an API route is easy; keeping a multi-step AI workflow reliable across hundreds of real customer inputs is an engineering discipline. Effective AI workflow management applies proven backend practices—typed contracts, deterministic validation, and clear fallback states—around probabilistic model calls.</p>
+
+<h2>Structured Outputs, Retries, and Routing</h2>
+<p>Breaking large tasks into discrete stages makes workflows debuggable, faster, and far cheaper to operate at scale.</p>
+<ul>
+  <li><strong>Schema-Enforced Outputs:</strong> Validate every intermediate JSON payload before passing it downstream to database writes or UI components.</li>
+  <li><strong>Model Tiering:</strong> Route classification and extraction steps to fast lightweight models while reserving heavier reasoning models for synthesis or edge cases.</li>
+  <li><strong>Idempotent Step State:</strong> Persist progress at each stage so transient API failures retry only the failed step instead of restarting the entire pipeline.</li>
+</ul>
+
+<pre><code>// Example workflow stage contract
+const stageResult = await executeWithRetry(() =&gt; runExtractionStep(document), {
+  maxAttempts: 3,
+  validate: (payload) =&gt; ExtractionSchema.parse(payload),
+});</code></pre>
+
+<h2>Evaluation, Cost Guardrails, and Human Review</h2>
+<p>Track token usage, latency, and validation pass rates per workflow step. Maintain a small regression dataset of tricky inputs to evaluate prompt or model updates, and insert human approval checkpoints wherever automated actions mutate billing, customer records, or published content.</p>

@@ -21,6 +21,7 @@ if (appRoot) {
         featuredSkills: Array.isArray(portfolioPayload.featuredSkills) ? portfolioPayload.featuredSkills : [],
         skillGroups: Array.isArray(portfolioPayload.skillGroups) ? portfolioPayload.skillGroups : [],
         featuredProjects: Array.isArray(portfolioPayload.featuredProjects) ? portfolioPayload.featuredProjects : [],
+        recentPosts: Array.isArray(portfolioPayload.recentPosts) ? portfolioPayload.recentPosts : [],
         projects: Array.isArray(portfolioPayload.projects) ? portfolioPayload.projects : [],
         experiences: Array.isArray(portfolioPayload.experiences) ? portfolioPayload.experiences : [],
         education: Array.isArray(portfolioPayload.education) ? portfolioPayload.education : [],

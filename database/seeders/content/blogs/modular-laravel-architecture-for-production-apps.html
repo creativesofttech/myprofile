@@ -1,0 +1,22 @@
+<h2>Moving Beyond Fat Controllers in Growing Laravel Apps</h2>
+<p>Laravel makes getting started effortless, which sometimes tempts teams to place file uploads, transactions, validation, and formatting directly inside controller methods. As a CRM or SaaS platform adds modules, extracting thin controllers, FormRequests, and dedicated domain services keeps code readable and easy to test.</p>
+
+<h2>Practical Service Layer and Transaction Boundaries</h2>
+<p>Keep HTTP concerns inside controllers and move multi-table persistence, slug generation, image conversion, and external API calls into focused services wrapped in <code>DB::transaction()</code>.</p>
+<ul>
+  <li><strong>FormRequest Classes:</strong> Centralize validation rules and custom <code>after()</code> checks away from controller actions.</li>
+  <li><strong>Transactional Consistency:</strong> Commit database state first, and delete replaced storage files only after the transaction succeeds.</li>
+  <li><strong>Media Pipelines:</strong> Convert uploaded JPG/PNG images to lightweight WebP assets on upload to keep pages fast and storage lean.</li>
+</ul>
+
+<pre><code>DB::transaction(function () use ($post, $attrs, $categories, $tags, $seoData, $seo) {
+    $post-&gt;update($attrs);
+    $post-&gt;categories()-&gt;sync($categories);
+    $post-&gt;tags()-&gt;sync($tags);
+    if ($seoData !== null) {
+        $seo-&gt;save('post', (string) $post-&gt;id, $seoData);
+    }
+});</code></pre>
+
+<h2>Queues, Caching, and Automated Feature Tests</h2>
+<p>Offload non-blocking work such as email notifications, analytics aggregation, and external sync webhooks to queues. Pair critical routes with feature tests covering happy paths, authorization boundaries, and edge cases so refactors ship with confidence.</p>

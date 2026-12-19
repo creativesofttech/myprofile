@@ -8,6 +8,7 @@ import EducationSection from './components/EducationSection.vue';
 import ExperienceSection from './components/ExperienceSection.vue';
 import FeaturedProjectsList from './components/FeaturedProjectsList.vue';
 import ProfileSidebarContent from './components/ProfileSidebarContent.vue';
+import RecentBlogPostsList from './components/RecentBlogPostsList.vue';
 import SkillsExpertiseSection from './components/SkillsExpertiseSection.vue';
 
 const props = defineProps({
@@ -28,6 +29,10 @@ const props = defineProps({
         default: () => [],
     },
     featuredProjects: {
+        type: Array,
+        default: () => [],
+    },
+    recentPosts: {
         type: Array,
         default: () => [],
     },
@@ -435,6 +440,20 @@ onBeforeUnmount(() => {
                         </div>
 
                         <div class="mt-10 border-t border-[#eef1f6] pt-7">
+                            <div class="flex items-center justify-between gap-4">
+                                <div class="flex items-center gap-4">
+                                    <div class="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#f1efff] text-[#6a63ff]">
+                                        <AppIcon name="doc" class="h-5 w-5" />
+                                    </div>
+                                    <h2 class="text-[12px] font-semibold uppercase tracking-[0.34em] text-[#1f2a44]">Recent Posts</h2>
+                                </div>
+                                <a href="/blog" class="text-[15px] font-medium text-[#5d64ff]">View All →</a>
+                            </div>
+
+                            <RecentBlogPostsList :posts="recentPosts" variant="mobile" />
+                        </div>
+
+                        <div class="mt-10 border-t border-[#eef1f6] pt-7">
                             <div class="flex items-center gap-4">
                                 <div class="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#f1efff] text-[#6a63ff]">
                                     <AppIcon name="briefcase" class="h-5 w-5" />
@@ -511,6 +530,19 @@ onBeforeUnmount(() => {
                                 <a href="/projects" class="text-[15px] font-medium text-[#5d64ff] transition hover:underline">View All →</a>
                             </div>
                             <FeaturedProjectsList :projects="featuredProjects" variant="desktop" />
+
+                            <div class="mt-9 border-t border-[#eef1f6] pt-8">
+                                <div class="flex items-center justify-between gap-4">
+                                    <div class="flex items-center gap-4">
+                                        <div class="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#f1efff] text-[#6a63ff]">
+                                            <AppIcon name="doc" class="h-4.5 w-4.5" />
+                                        </div>
+                                        <h2 class="text-[12px] font-semibold uppercase tracking-[0.34em] text-[#1f2a44]">Recent Posts</h2>
+                                    </div>
+                                    <a href="/blog" class="text-[15px] font-medium text-[#5d64ff] transition hover:underline">View All →</a>
+                                </div>
+                                <RecentBlogPostsList :posts="recentPosts" variant="desktop" />
+                            </div>
                         </section>
                     </div>
                 </template>

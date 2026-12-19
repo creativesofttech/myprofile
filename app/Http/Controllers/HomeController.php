@@ -31,13 +31,26 @@ class HomeController extends Controller
             ->where('is_active', true)
             ->where('featured', true)
             ->latest()
+            ->take(4)
             ->get()
             ->map($this->formatProject(...))
             ->values()
             ->all();
 
+        $recentPosts = BlogPost::query()
+            ->published()
+            ->with(['categories:id,name,slug', 'tags:id,name,slug'])
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->take(3)
+            ->get()
+            ->map(fn (BlogPost $post) => $this->formatBlogPost($post))
+            ->values()
+            ->all();
+
         return $this->renderPage($request, 'about', 'Rukhumuddin Profile', [
             'featuredProjects' => $featuredProjects,
+            'recentPosts' => $recentPosts,
             'skillGroups' => $this->skillsStore->activeGrouped(),
         ]);
     }
@@ -258,6 +271,7 @@ class HomeController extends Controller
             'analyticsViewToken' => $this->analytics->recordView($request, $page),
             'skillGroups' => [],
             'featuredProjects' => [],
+            'recentPosts' => [],
             'projects' => [],
             'experiences' => [],
             'education' => [],
