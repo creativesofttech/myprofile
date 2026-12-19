@@ -147,14 +147,25 @@ class SeoMetadataService
             };
         }
 
+        $ogImageType = match (strtolower(pathinfo((string) $ogImage, PATHINFO_EXTENSION))) {
+            'jpg', 'jpeg' => 'image/jpeg',
+            'png' => 'image/png',
+            'webp' => 'image/webp',
+            default => null,
+        };
+
         return [
             'title' => $metaTitle,
             'description' => $metaDescription,
             'keywords' => $metaKeywords !== '' ? $metaKeywords : null,
             'canonical' => route('blog.show', $post->slug),
+            'og_site_name' => 'MD Rukhumuddin',
             'og_title' => $ogTitle,
             'og_description' => $ogDescription,
             'og_image' => $ogImage,
+            'og_image_secure_url' => $ogImage && str_starts_with($ogImage, 'https://') ? $ogImage : null,
+            'og_image_type' => $ogImageType,
+            'og_image_alt' => $ogImage ? $ogTitle : null,
             'og_type' => 'article',
             'og_url' => route('blog.show', $post->slug),
             'twitter_title' => $twitterTitle,
@@ -175,7 +186,7 @@ class SeoMetadataService
         $experienceYears = trim((string) ($profile?->experience ?: '10+'));
         $city = trim((string) ($profile?->city ?: 'Hyderabad'));
         $isBlogPage = $page === 'blog';
-        $brandedOgImage = asset('images/og-default.png');
+        $brandedOgImage = asset('images/og-default.jpg');
         $defaultImage = $isBlogPage
             ? ($profile?->avatar_path ? asset('storage/'.$profile->avatar_path) : null)
             : $brandedOgImage;
@@ -257,8 +268,11 @@ class SeoMetadataService
             'og_title' => $ogTitle,
             'og_description' => $ogDescription,
             'og_image' => $ogImage,
+            'og_image_secure_url' => $ogImage && str_starts_with($ogImage, 'https://') ? $ogImage : null,
+            'og_image_type' => $usesBrandedDefault ? 'image/jpeg' : null,
             'og_image_width' => $usesBrandedDefault ? '1200' : null,
             'og_image_height' => $usesBrandedDefault ? '630' : null,
+            'og_image_alt' => $ogImage ? $ogTitle : null,
             'og_type' => $page === 'about' ? 'profile' : 'website',
             'og_url' => $base['canonical'],
             'twitter_title' => $twitterTitle,

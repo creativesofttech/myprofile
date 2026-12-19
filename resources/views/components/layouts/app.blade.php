@@ -42,11 +42,20 @@
         @if (! empty($seo['og_image']))
             <meta property="og:image" content="{{ $seo['og_image'] }}">
         @endif
+        @if (! empty($seo['og_image_secure_url']))
+            <meta property="og:image:secure_url" content="{{ $seo['og_image_secure_url'] }}">
+        @endif
+        @if (! empty($seo['og_image_type']))
+            <meta property="og:image:type" content="{{ $seo['og_image_type'] }}">
+        @endif
         @if (! empty($seo['og_image_width']))
             <meta property="og:image:width" content="{{ $seo['og_image_width'] }}">
         @endif
         @if (! empty($seo['og_image_height']))
             <meta property="og:image:height" content="{{ $seo['og_image_height'] }}">
+        @endif
+        @if (! empty($seo['og_image_alt']))
+            <meta property="og:image:alt" content="{{ $seo['og_image_alt'] }}">
         @endif
         @if (! empty($seo['twitter_title']))
             <meta name="twitter:card" content="{{ ! empty($seo['twitter_image']) ? 'summary_large_image' : 'summary' }}">

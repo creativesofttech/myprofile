@@ -38,9 +38,10 @@ class PublicPortfolioRoutesTest extends TestCase
             $response->assertSee('<meta name="twitter:title"', false);
 
             if ($entry['page'] === 'blog') {
-                $response->assertDontSee('images/og-default.png', false);
+                $response->assertDontSee('images/og-default.jpg', false);
             } else {
-                $response->assertSee('<meta property="og:image" content="'.asset('images/og-default.png').'"', false);
+                $response->assertSee('<meta property="og:image" content="'.asset('images/og-default.jpg').'"', false);
+                $response->assertSee('<meta property="og:image:type" content="image/jpeg"', false);
                 $response->assertSee('<meta property="og:image:width" content="1200"', false);
                 $response->assertSee('<meta property="og:image:height" content="630"', false);
             }
