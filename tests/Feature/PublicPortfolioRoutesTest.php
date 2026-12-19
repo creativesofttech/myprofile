@@ -16,12 +16,12 @@ class PublicPortfolioRoutesTest extends TestCase
     public function test_all_public_tab_routes_return_successful_responses_with_correct_page_context(): void
     {
         $routes = [
-            ['route' => 'home', 'page' => 'about', 'title' => 'Rukhumuddin Profile'],
-            ['route' => 'experience', 'page' => 'experience', 'title' => 'Experience — Rukhumuddin Profile'],
-            ['route' => 'education', 'page' => 'education', 'title' => 'Education — Rukhumuddin Profile'],
-            ['route' => 'projects', 'page' => 'projects', 'title' => 'Projects — Rukhumuddin Profile'],
-            ['route' => 'blog.index', 'page' => 'blog', 'title' => 'Blog — Rukhumuddin Profile'],
-            ['route' => 'contact', 'page' => 'contact', 'title' => 'Contact — Rukhumuddin Profile'],
+            ['route' => 'home', 'page' => 'about', 'title' => 'MD Rukhumuddin — Full Stack Developer & Tech Lead | Portfolio'],
+            ['route' => 'experience', 'page' => 'experience', 'title' => 'Experience — MD Rukhumuddin | Full Stack Tech Lead'],
+            ['route' => 'education', 'page' => 'education', 'title' => 'Education — MD Rukhumuddin | B.Tech CSE'],
+            ['route' => 'projects', 'page' => 'projects', 'title' => 'Projects — MD Rukhumuddin | Web CRMs, APIs & SaaS Work'],
+            ['route' => 'blog.index', 'page' => 'blog', 'title' => 'Blog — MD Rukhumuddin | Full Stack, Laravel & AI Insights'],
+            ['route' => 'contact', 'page' => 'contact', 'title' => 'Contact — MD Rukhumuddin | Hire Full Stack Developer'],
         ];
 
         foreach ($routes as $entry) {
@@ -31,6 +31,18 @@ class PublicPortfolioRoutesTest extends TestCase
             $response->assertViewIs('welcome');
             $response->assertViewHas('pageTitle', $entry['title']);
             $response->assertViewHas('portfolioPayload', fn (array $payload): bool => $payload['currentPage'] === $entry['page']);
+            $response->assertSee('<meta name="description"', false);
+            $response->assertSee('<meta name="keywords"', false);
+            $response->assertSee('<meta property="og:title"', false);
+            $response->assertSee('<meta name="twitter:title"', false);
+
+            if ($entry['page'] === 'blog') {
+                $response->assertDontSee('images/og-default.png', false);
+            } else {
+                $response->assertSee('<meta property="og:image" content="'.asset('images/og-default.png').'"', false);
+                $response->assertSee('<meta property="og:image:width" content="1200"', false);
+                $response->assertSee('<meta property="og:image:height" content="630"', false);
+            }
         }
     }
 

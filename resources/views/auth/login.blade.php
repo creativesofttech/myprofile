@@ -1,4 +1,4 @@
-<x-layouts.app title="MR Admin Login">
+<x-layouts.app title="MR Admin Login" :seo="['title' => 'Admin Login — MD Rukhumuddin', 'description' => 'Secure administrator sign-in for managing MD Rukhumuddin portfolio, projects, experience, and blog.', 'robots' => 'noindex, nofollow']">
     <div class="min-h-screen bg-[#0a1124] text-[#1c2742]">
         <div class="relative min-h-screen overflow-hidden bg-[radial-gradient(circle_at_top,#f9fafc_0%,#eef2ff_46%,#f5f7ff_100%)] lg:grid lg:grid-cols-[0.95fr_1.05fr]">
             <div class="pointer-events-none absolute left-[-130px] top-[62%] hidden h-[380px] w-[380px] rounded-full border border-[#6b63ff]/20 lg:block"></div>

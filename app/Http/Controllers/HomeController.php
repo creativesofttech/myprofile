@@ -65,6 +65,9 @@ class HomeController extends Controller
 
         return $this->renderPage($request, 'experience', 'Experience — Rukhumuddin Profile', [
             'experiences' => $experiences,
+            'seoContext' => [
+                'companies' => array_values(array_unique(array_filter(array_column($experiences, 'company_name')))),
+            ],
         ]);
     }
 
@@ -96,6 +99,9 @@ class HomeController extends Controller
 
         return $this->renderPage($request, 'projects', 'Projects — Rukhumuddin Profile', [
             'projects' => $projects,
+            'seoContext' => [
+                'projectTitles' => array_values(array_unique(array_filter(array_column($projects, 'title')))),
+            ],
         ]);
     }
 
@@ -151,9 +157,8 @@ class HomeController extends Controller
                 'initialTag' => (string) $request->query('tag', ''),
                 'initialSearch' => (string) $request->query('search', ''),
             ],
-            'seo' => [
-                'title' => 'Blog — Rukhumuddin Profile',
-                'description' => 'Full-stack engineering notes, system design articles, and web development insights by Mohammed Rukhumuddin.',
+            'seoContext' => [
+                'categories' => array_values(array_unique(array_filter(array_column($categories, 'name')))),
             ],
         ]);
     }
@@ -242,8 +247,9 @@ class HomeController extends Controller
     private function renderPage(Request $request, string $page, string $pageTitle, array $data = []): View
     {
         $profile = Profile::query()->first();
-        $seo = $data['seo'] ?? [];
-        unset($data['seo']);
+        $seoContext = $data['seoContext'] ?? [];
+        $seo = $data['seo'] ?? $this->seoMetadata->resolveForPage($page, $profile, $seoContext);
+        unset($data['seo'], $data['seoContext']);
 
         $payload = array_merge([
             'currentPage' => $page,
@@ -260,7 +266,7 @@ class HomeController extends Controller
         ], $data);
 
         return view('welcome', [
-            'pageTitle' => $pageTitle,
+            'pageTitle' => $seo['title'] ?? $pageTitle,
             'seo' => $seo,
             'portfolioPayload' => $payload,
             'featuredProjects' => $payload['featuredProjects'],

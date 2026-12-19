@@ -1,4 +1,4 @@
-<x-layouts.app title="Register">
+<x-layouts.app title="Register" :seo="['title' => 'Register — MD Rukhumuddin Admin', 'description' => 'Create an administrator or contributor account.', 'robots' => 'noindex, nofollow']">
     <div class="hero min-h-screen px-4">
         <div class="card w-full max-w-lg bg-base-100 shadow-2xl" data-autofill="dark">
             <div class="card-body">

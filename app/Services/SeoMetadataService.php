@@ -3,9 +3,11 @@
 namespace App\Services;
 
 use App\Models\BlogPost;
+use App\Models\Profile;
 use App\Models\SeoMetadata;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /** Manages persisted per-entity SEO metadata and fallback resolution. */
 class SeoMetadataService
@@ -149,13 +151,161 @@ class SeoMetadataService
             'title' => $metaTitle,
             'description' => $metaDescription,
             'keywords' => $metaKeywords !== '' ? $metaKeywords : null,
+            'canonical' => route('blog.show', $post->slug),
             'og_title' => $ogTitle,
             'og_description' => $ogDescription,
             'og_image' => $ogImage,
             'og_type' => 'article',
+            'og_url' => route('blog.show', $post->slug),
             'twitter_title' => $twitterTitle,
             'twitter_description' => $twitterDescription,
             'twitter_image' => $twitterImage,
         ];
+    }
+
+    /**
+     * Resolve rendered <meta> / OpenGraph / Twitter values for a public portfolio page.
+     *
+     * @param  array<string, mixed>  $context
+     * @return array<string, string|null>
+     */
+    public function resolveForPage(string $page, ?Profile $profile = null, array $context = []): array
+    {
+        $fullName = trim(($profile?->first_name ?? '').' '.($profile?->last_name ?? '')) ?: 'MD Rukhumuddin';
+        $experienceYears = trim((string) ($profile?->experience ?: '10+'));
+        $city = trim((string) ($profile?->city ?: 'Hyderabad'));
+        $isBlogPage = $page === 'blog';
+        $brandedOgImage = asset('images/og-default.png');
+        $defaultImage = $isBlogPage
+            ? ($profile?->avatar_path ? asset('storage/'.$profile->avatar_path) : null)
+            : $brandedOgImage;
+
+        $aboutFallback = "Portfolio of {$fullName}, Full Stack Developer & Tech Lead in {$city} with {$experienceYears} years experience building Laravel, PHP, Vue.js, Nuxt.js, MySQL, and AI-powered web platforms.";
+        $aboutSummary = trim((string) ($profile?->about_me ?? '')) !== ''
+            ? Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags((string) $profile->about_me)) ?? ''), 160)
+            : $aboutFallback;
+
+        $defaults = [
+            'about' => [
+                'title' => "{$fullName} — Full Stack Developer & Tech Lead | Portfolio",
+                'description' => $aboutSummary,
+                'keywords' => "{$fullName}, Mohammed Rukhumuddin, Full Stack Developer, Tech Lead, Laravel Developer, PHP Developer, Vue.js, Nuxt.js, MySQL, REST APIs, AI Integrations, Vibe Coding, {$city}",
+                'canonical' => route('home'),
+            ],
+            'experience' => [
+                'title' => "Experience — {$fullName} | Full Stack Tech Lead",
+                'description' => $this->experienceDescription($fullName, $experienceYears, $context['companies'] ?? []),
+                'keywords' => "{$fullName} Experience, Tech Lead {$city}, Senior PHP Developer, Laravel Tech Lead, FTL Enterprises Limited, Espirit Technologies, Full Stack Career Timeline",
+                'canonical' => route('experience'),
+            ],
+            'education' => [
+                'title' => "Education — {$fullName} | B.Tech CSE",
+                'description' => "Academic qualifications of {$fullName} including Bachelor of Technology (CSE) from JBIET Moinabad, Intermediate (MPC) at Narayana Junior College, and SSC at Divyanjali High School.",
+                'keywords' => "{$fullName} Education, B.Tech CSE, JBIET Moinabad, Narayana Junior College, Divyanjali High School, Computer Science Engineering",
+                'canonical' => route('education'),
+            ],
+            'projects' => [
+                'title' => "Projects — {$fullName} | Web CRMs, APIs & SaaS Work",
+                'description' => $this->projectsDescription($fullName, $context['projectTitles'] ?? []),
+                'keywords' => "{$fullName} Projects, Laravel Projects, Custom CRM, Vue.js Applications, Nuxt.js, Headless WordPress, Fintech Integrations, REST API Portfolio",
+                'canonical' => route('projects'),
+            ],
+            'blog' => [
+                'title' => "Blog — {$fullName} | Full Stack, Laravel & AI Insights",
+                'description' => $this->blogDescription($fullName, $context['categories'] ?? []),
+                'keywords' => "{$fullName} Blog, Laravel Tutorials, PHP Architecture, Vue.js Guides, Nuxt.js, Database Optimization, AI Development, Vibe Coding",
+                'canonical' => route('blog.index'),
+            ],
+            'contact' => [
+                'title' => "Contact — {$fullName} | Hire Full Stack Developer",
+                'description' => "Get in touch with {$fullName} in {$city}, Telangana, India for full-stack web development, technical leadership, SaaS integrations, or consulting opportunities.",
+                'keywords' => "Contact {$fullName}, Hire Laravel Developer {$city}, Full Stack Consultant, Tech Lead Contact, Software Development Inquiry",
+                'canonical' => route('contact'),
+            ],
+        ];
+
+        $base = $defaults[$page] ?? $defaults['about'];
+        $stored = $this->find('page', $page);
+
+        $metaTitle = trim((string) ($stored?->meta_title ?: $base['title']));
+        $metaDescription = trim((string) ($stored?->meta_description ?: $base['description']));
+        $metaKeywords = trim((string) ($stored?->meta_keywords ?: $base['keywords']));
+
+        $ogTitle = trim((string) ($stored?->og_title ?: $metaTitle));
+        $ogDescription = trim((string) ($stored?->og_description ?: $metaDescription));
+        $ogImage = $stored?->og_image_source === 'custom'
+            ? ($stored->og_image_url ?: $defaultImage)
+            : $defaultImage;
+
+        $twitterUseOg = $stored ? (bool) $stored->twitter_use_og : true;
+        $twitterTitle = $twitterUseOg ? $ogTitle : trim((string) ($stored?->twitter_title ?: $ogTitle));
+        $twitterDescription = $twitterUseOg ? $ogDescription : trim((string) ($stored?->twitter_description ?: $ogDescription));
+        $twitterImage = $ogImage;
+
+        if (! $twitterUseOg && $stored?->twitter_image_source === 'custom') {
+            $twitterImage = $stored->twitter_image_url ?: $ogImage;
+        }
+
+        $usesBrandedDefault = ! $isBlogPage && $ogImage === $brandedOgImage;
+
+        return [
+            'title' => $metaTitle,
+            'description' => $metaDescription,
+            'keywords' => $metaKeywords,
+            'canonical' => $base['canonical'],
+            'og_site_name' => $fullName,
+            'og_title' => $ogTitle,
+            'og_description' => $ogDescription,
+            'og_image' => $ogImage,
+            'og_image_width' => $usesBrandedDefault ? '1200' : null,
+            'og_image_height' => $usesBrandedDefault ? '630' : null,
+            'og_type' => $page === 'about' ? 'profile' : 'website',
+            'og_url' => $base['canonical'],
+            'twitter_title' => $twitterTitle,
+            'twitter_description' => $twitterDescription,
+            'twitter_image' => $twitterImage,
+        ];
+    }
+
+    /**
+     * @param  array<int, string>  $companies
+     */
+    private function experienceDescription(string $fullName, string $experienceYears, array $companies): string
+    {
+        if ($companies !== []) {
+            $listed = implode(', ', array_slice($companies, 0, 4));
+
+            return "Explore {$experienceYears} years of full-stack engineering and tech leadership experience by {$fullName} across {$listed}.";
+        }
+
+        return "Explore {$experienceYears} years of software engineering and tech leadership experience across FTL Enterprises Limited, Espirit Technologies, Thinkbee Technologies, Venturewise, and CES Technologies.";
+    }
+
+    /**
+     * @param  array<int, string>  $projectTitles
+     */
+    private function projectsDescription(string $fullName, array $projectTitles): string
+    {
+        if ($projectTitles !== []) {
+            $listed = implode(', ', array_slice($projectTitles, 0, 3));
+
+            return "Explore featured web platforms, CRMs, APIs, and client solutions by {$fullName}, including {$listed}.";
+        }
+
+        return "Browse active web development projects, custom CRM platforms, headless WordPress builds, Plaid fintech integrations, and mobile APIs engineered by {$fullName}.";
+    }
+
+    /**
+     * @param  array<int, string>  $categories
+     */
+    private function blogDescription(string $fullName, array $categories): string
+    {
+        if ($categories !== []) {
+            $listed = implode(', ', array_slice($categories, 0, 4));
+
+            return "Read technical articles by {$fullName} covering {$listed}, full-stack architecture, Laravel, Vue.js, and AI-assisted development.";
+        }
+
+        return "Technical articles, architecture notes, and practical guides on Laravel, PHP, Vue.js, Nuxt.js, database performance, and AI-assisted development by {$fullName}.";
     }
 }
