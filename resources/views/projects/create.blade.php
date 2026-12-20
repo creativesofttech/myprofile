@@ -84,13 +84,17 @@
                                     @error('client')<p class="mt-2 text-[13px] text-[#ff8a8a]">{{ $message }}</p>@enderror
                                 </div>
                                 <div>
+                                    @php($selectedCategory = old('category', ''))
                                     <label for="category" class="mb-2 block text-[14px] font-medium text-white/82">Category <span class="text-white/35">(Optional)</span></label>
-                                    <input id="category" name="category" type="text" list="project-category-options" value="{{ old('category') }}" placeholder="Business, Ecommerce, SaaS / CRM..." class="{{ $inputClass }}" />
-                                    <datalist id="project-category-options">
+                                    <select id="category" name="category" data-custom-select class="{{ $inputClass }}">
+                                        <option value="" @selected($selectedCategory === '')>Select category</option>
                                         @foreach (\App\Models\Project::SUGGESTED_CATEGORIES as $suggestedCategory)
-                                            <option value="{{ $suggestedCategory }}"></option>
+                                            <option value="{{ $suggestedCategory }}" @selected($selectedCategory === $suggestedCategory)>{{ $suggestedCategory }}</option>
                                         @endforeach
-                                    </datalist>
+                                        @if ($selectedCategory !== '' && ! in_array($selectedCategory, \App\Models\Project::SUGGESTED_CATEGORIES, true))
+                                            <option value="{{ $selectedCategory }}" selected>{{ $selectedCategory }}</option>
+                                        @endif
+                                    </select>
                                     @error('category')<p class="mt-2 text-[13px] text-[#ff8a8a]">{{ $message }}</p>@enderror
                                 </div>
                                 <div>
