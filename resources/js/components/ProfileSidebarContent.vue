@@ -60,7 +60,7 @@ const emit = defineEmits(['close', 'preview-avatar']);
                 {{ ' ' }}
                 <span class="text-[#6d72ff]">{{ profile.last_name || 'RUKHUMUDDIN' }}</span>
             </h2>
-            <p class="mt-2.5 text-[16px] text-white/88 xl:mt-3 xl:text-[18px]">Full Stack Developer</p>
+            <p class="mt-2.5 text-[16px] text-white/88 xl:mt-3 xl:text-[18px]">{{ profile.title || 'Full Stack Developer' }}</p>
             <div class="mt-5 h-[3px] w-[48px] rounded-full bg-[#6a6cff] xl:mt-6"></div>
         </div>
 

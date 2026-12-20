@@ -100,6 +100,11 @@
                                     @error('last_name')<p class="mt-2 text-[13px] text-[#ff8a8a]">{{ $message }}</p>@enderror
                                 </div>
                                 <div class="md:col-span-2">
+                                    <label for="title" class="mb-2 block text-[14px] font-medium text-white/82">Title / Role</label>
+                                    <input id="title" name="title" type="text" value="{{ old('title', $profile->title ?? 'Full Stack Developer') }}" placeholder="Full Stack Developer" class="{{ $inputClass }}" />
+                                    @error('title')<p class="mt-2 text-[13px] text-[#ff8a8a]">{{ $message }}</p>@enderror
+                                </div>
+                                <div class="md:col-span-2">
                                     <label for="about_me" class="mb-2 block text-[14px] font-medium text-white/82">About Me</label>
                                     <textarea id="about_me" name="about_me" rows="7" class="{{ $textareaClass }}">{{ old('about_me', $profile->about_me) }}</textarea>
                                     @error('about_me')<p class="mt-2 text-[13px] text-[#ff8a8a]">{{ $message }}</p>@enderror

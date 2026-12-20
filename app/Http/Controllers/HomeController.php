@@ -398,6 +398,7 @@ class HomeController extends Controller
             'first_name' => $firstName ?: 'MD',
             'last_name' => $lastName ?: 'Rukhumuddin',
             'full_name' => $fullName,
+            'title' => $profile?->title ?: 'Full Stack Developer',
             'initial' => strtoupper(mb_substr($initialSource, 0, 1)),
             'avatar_url' => $profile?->avatar_path ? asset('storage/'.$profile->avatar_path) : null,
             'about_me' => $profile?->about_me ?: "I'm a passionate Full Stack Developer with a strong focus on building user-friendly web applications. I love turning ideas into real products that make a difference.",

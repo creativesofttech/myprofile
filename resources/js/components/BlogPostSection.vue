@@ -69,7 +69,7 @@ const submitSidebarSearch = () => {
                         </div>
                         <div>
                             <p class="text-[14px] font-semibold text-[#1f2a44]">{{ profile.full_name || 'MD Rukhumuddin' }}</p>
-                            <p class="text-[12px] text-[#6d7993]">Full Stack Developer</p>
+                            <p class="text-[12px] text-[#6d7993]">{{ profile.title || 'Full Stack Developer' }}</p>
                         </div>
                     </div>
 

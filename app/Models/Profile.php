@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'user_id',
     'first_name',
     'last_name',
+    'title',
     'about_me',
     'personal_email',
     'professional_email',

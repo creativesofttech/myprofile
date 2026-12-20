@@ -32,6 +32,7 @@ class ProfileManagementTest extends TestCase
         $response = $this->actingAs($user)->put(route('admin.profile.update'), [
             'first_name' => 'Mohammed',
             'last_name' => 'Rukhumuddin',
+            'title' => 'Principal Full Stack Engineer',
             'about_me' => 'Full stack developer profile information.',
             'personal_email' => 'personal@example.com',
             'professional_email' => 'professional@example.com',
@@ -55,6 +56,7 @@ class ProfileManagementTest extends TestCase
 
         $this->assertNotNull($profile);
         $this->assertSame('Mohammed', $profile->first_name);
+        $this->assertSame('Principal Full Stack Engineer', $profile->title);
         $this->assertSame('INDIA', $profile->country);
         $this->assertNotNull($profile->avatar_path);
         $this->assertNotNull($profile->resume_path);
@@ -65,7 +67,12 @@ class ProfileManagementTest extends TestCase
         $this->actingAs($user->fresh())
             ->get(route('admin.profile.edit'))
             ->assertOk()
+            ->assertSee('Principal Full Stack Engineer')
             ->assertSee(asset('storage/'.$profile->avatar_path));
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertViewHas('portfolioPayload', fn (array $payload): bool => ($payload['profile']['title'] ?? null) === 'Principal Full Stack Engineer');
     }
 
     public function test_authenticated_user_can_update_password_with_valid_current_password(): void

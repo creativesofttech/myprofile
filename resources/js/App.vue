@@ -266,7 +266,7 @@ const openAvatarLightbox = () => {
         src: props.profile.avatar_url,
         alt: props.profile.full_name || 'Profile avatar',
         title: props.profile.full_name || '',
-        subtitle: props.profile.role || '',
+        subtitle: props.profile.title || props.profile.role || 'Full Stack Developer',
         category: '',
         link: '',
         items: [],
@@ -553,7 +553,7 @@ onBeforeUnmount(() => {
                                 <h1 class="mt-4 text-[30px] font-semibold leading-[0.98] tracking-[-0.05em] text-[#162443] sm:text-[52px] md:text-[58px]">
                                     <span class="text-[#162443]">Mohammed</span> <span class="text-[#5f63ff]">RUKHUMUDDIN</span>
                                 </h1>
-                                <p class="mt-4 text-[18px] text-[#67738d] sm:text-[28px]">Full Stack Developer</p>
+                                <p class="mt-4 text-[18px] text-[#67738d] sm:text-[28px]">{{ profile.title || 'Full Stack Developer' }}</p>
                             </div>
 
                             <div class="mx-auto flex h-[140px] w-[140px] items-center justify-center rounded-full bg-[radial-gradient(circle_at_30%_30%,#ecebff_0%,#e7e6ff_60%,#e3e0ff_100%)] sm:h-[210px] sm:w-[210px]">

@@ -40,6 +40,7 @@ class ProfileController extends Controller
         $validated = $request->validate([
             'first_name' => ['required', 'string', 'max:120'],
             'last_name' => ['required', 'string', 'max:120'],
+            'title' => ['nullable', 'string', 'max:120'],
             'about_me' => ['required', 'string', 'max:5000'],
             'personal_email' => ['required', 'email', 'max:255'],
             'professional_email' => ['nullable', 'email', 'max:255'],
