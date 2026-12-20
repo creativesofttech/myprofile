@@ -110,6 +110,8 @@ const emit = defineEmits(['close', 'preview-avatar']);
                     v-for="item in socials"
                     :key="item.icon"
                     :href="item.href"
+                    :aria-label="item.label || item.icon"
+                    :title="item.label || item.icon"
                     :target="item.href !== '#' ? '_blank' : null"
                     :rel="item.href !== '#' ? 'noopener noreferrer' : null"
                     class="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 transition hover:border-[#6d72ff] hover:text-[#8e92ff]"

@@ -40,6 +40,10 @@ const icons = {
         h('circle', { cx: '12', cy: '12', r: '4', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.7' }),
         h('circle', { cx: '17.5', cy: '6.5', r: '1', fill: 'currentColor' }),
     ],
+    whatsapp: [
+        h('path', { d: 'M2.3 21.7l1.78-4.42a9.8 9.8 0 1 1 3.52 3.17L2.3 21.7Z', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.7', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }),
+        h('path', { d: 'M8.7 8c.27-.54.54-.54.95-.54h.68c.27 0 .54.14.68.54l.81 1.89c.14.27.14.54 0 .81l-.54.68c-.14.27-.14.54 0 .81.54 1.08 1.49 2.03 2.57 2.57.27.14.54.14.81 0l.68-.54c.27-.14.54-.14.81 0l1.89.81c.41.14.54.41.54.68v.68c0 .41 0 .68-.54.95-.68.41-1.76.54-3.11.14-2.57-.81-5-3.24-5.81-5.81-.41-1.35-.27-2.43.14-3.11Z', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.6', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }),
+    ],
     code: [
         h('path', { d: 'm9 18-6-6 6-6M15 6l6 6-6 6M14 4l-4 16', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }),
     ],

@@ -76,6 +76,9 @@ const navItems = [
     { key: 'contact', label: 'Contact', href: '/contact', icon: 'mail' },
 ];
 
+const mobileLeftNavItems = navItems.filter((item) => ['about', 'experience'].includes(item.key));
+const mobileRightNavItems = navItems.filter((item) => ['projects', 'blog'].includes(item.key));
+
 const activeNavPage = computed(() => (props.currentPage === 'blog-post' ? 'blog' : props.currentPage));
 
 const selectedProjectCategory = ref('All');
@@ -93,19 +96,37 @@ const contacts = computed(() => [
     { icon: 'pin', value: props.profile.location || 'Hyderabad, Telangana, India' },
 ]);
 
+const formatWhatsappUrl = (rawPhone) => {
+    let digits = String(rawPhone || '').replace(/\D/g, '');
+    if (!digits) {
+        return '';
+    }
+
+    if (digits.length === 10) {
+        digits = `91${digits}`;
+    } else if (digits.length === 11 && digits.startsWith('0')) {
+        digits = `91${digits.slice(1)}`;
+    }
+
+    return `https://wa.me/${digits}`;
+};
+
 const socials = computed(() => {
+    const whatsappHref = formatWhatsappUrl(props.profile.phone_number || '+91 9989 686 498');
     const configured = [
-        { icon: 'github', href: props.profile.github_account },
-        { icon: 'linkedin', href: props.profile.linkedin_profile },
-        { icon: 'instagram', href: props.profile.instagram },
+        { icon: 'github', label: 'GitHub', href: props.profile.github_account },
+        { icon: 'linkedin', label: 'LinkedIn', href: props.profile.linkedin_profile },
+        { icon: 'whatsapp', label: 'WhatsApp Me', href: whatsappHref },
+        { icon: 'instagram', label: 'Instagram', href: props.profile.instagram },
     ].filter((item) => Boolean(item.href));
 
     return configured.length > 0
         ? configured
         : [
-            { icon: 'github', href: '#' },
-            { icon: 'linkedin', href: '#' },
-            { icon: 'instagram', href: '#' },
+            { icon: 'github', label: 'GitHub', href: '#' },
+            { icon: 'linkedin', label: 'LinkedIn', href: '#' },
+            { icon: 'whatsapp', label: 'WhatsApp Me', href: whatsappHref || '#' },
+            { icon: 'instagram', label: 'Instagram', href: '#' },
         ];
 });
 
@@ -161,6 +182,29 @@ const aboutMeText = computed(
 );
 
 const isMobileMenuOpen = ref(false);
+const isMobileHeaderVisible = ref(true);
+let lastScrollY = 0;
+
+const onWindowScroll = () => {
+    if (isMobileMenuOpen.value || lightboxState.value.open) {
+        return;
+    }
+
+    const currentScrollY = Math.max(0, window.scrollY || window.pageYOffset || 0);
+    if (currentScrollY <= 12) {
+        isMobileHeaderVisible.value = true;
+        lastScrollY = currentScrollY;
+        return;
+    }
+
+    const delta = currentScrollY - lastScrollY;
+    if (Math.abs(delta) < 6) {
+        return;
+    }
+
+    isMobileHeaderVisible.value = delta < 0;
+    lastScrollY = currentScrollY;
+};
 
 const closeMobileMenu = () => {
     isMobileMenuOpen.value = false;
@@ -392,6 +436,8 @@ onMounted(() => {
     }
     window.addEventListener('pointerup', onPointerUp);
     window.addEventListener('keydown', onKeyDown);
+    lastScrollY = Math.max(0, window.scrollY || window.pageYOffset || 0);
+    window.addEventListener('scroll', onWindowScroll, { passive: true });
     document.addEventListener('visibilitychange', onVisibilityChange);
     window.addEventListener('pagehide', flushAnalyticsDuration);
 });
@@ -402,6 +448,7 @@ onBeforeUnmount(() => {
     if (resizeObserver && carouselViewport.value) resizeObserver.unobserve(carouselViewport.value);
     window.removeEventListener('pointerup', onPointerUp);
     window.removeEventListener('keydown', onKeyDown);
+    window.removeEventListener('scroll', onWindowScroll);
     document.removeEventListener('visibilitychange', onVisibilityChange);
     window.removeEventListener('pagehide', flushAnalyticsDuration);
 });
@@ -421,8 +468,11 @@ onBeforeUnmount(() => {
                 />
             </aside>
 
-            <main class="overflow-hidden rounded-[22px] border border-[#e8eaf3] bg-white shadow-[0_12px_40px_rgba(34,49,91,0.07)] max-xl:rounded-none max-xl:border-0 max-xl:bg-transparent max-xl:shadow-none max-xl:pb-24">
-                <header class="sticky top-0 z-20 flex items-center justify-between border-b border-[#e8eaf3] bg-white/95 px-4 py-3.5 backdrop-blur xl:hidden">
+            <main class="overflow-hidden rounded-[22px] border border-[#e8eaf3] bg-white shadow-[0_12px_40px_rgba(34,49,91,0.07)] max-xl:rounded-none max-xl:border-0 max-xl:bg-transparent max-xl:shadow-none max-xl:pt-[65px] md:max-xl:pt-[53px] max-xl:pb-24">
+                <header
+                    class="fixed inset-x-0 top-0 z-20 flex items-center justify-between border-b border-[#e8eaf3] bg-white/95 px-4 py-3.5 shadow-[0_4px_16px_rgba(34,49,91,0.05)] backdrop-blur transition-transform duration-200 will-change-transform xl:hidden"
+                    :class="isMobileHeaderVisible ? 'translate-y-0' : '-translate-y-full'"
+                >
                     <a href="/" :aria-label="profile.full_name || 'Home'" class="inline-flex items-center">
                         <img
                             v-if="profile.avatar_url"
@@ -748,20 +798,40 @@ onBeforeUnmount(() => {
             </aside>
         </div>
 
-        <nav class="fixed inset-x-0 bottom-0 z-20 border-t border-[#eceef5] bg-white/95 px-1.5 py-2.5 shadow-[0_-8px_24px_rgba(34,49,91,0.08)] backdrop-blur xl:hidden">
-            <div class="grid grid-cols-6">
-                <a
-                    v-for="item in navItems"
-                    :key="item.key"
-                    :href="item.href"
-                    class="flex min-w-0 w-full flex-col items-center justify-center gap-1 rounded-[14px] px-0.5 py-1.5 text-center"
-                    :class="activeNavPage === item.key ? 'text-[#5d64ff]' : 'text-[#66738f]'"
-                >
-                    <span class="flex h-6 w-6 items-center justify-center">
-                        <AppIcon :name="item.icon" class="h-5 w-5 shrink-0" />
-                    </span>
-                    <span class="w-full truncate text-[11px] font-medium sm:text-[12px]">{{ item.label }}</span>
-                </a>
+        <nav class="fixed inset-x-0 bottom-0 z-20 border-t border-[#eceef5] bg-white/95 px-2 pt-1.5 pb-2 shadow-[0_-8px_24px_rgba(34,49,91,0.08)] backdrop-blur xl:hidden">
+            <div class="grid grid-cols-5 items-end">
+                <template v-for="(slotItems, slotIdx) in [mobileLeftNavItems, null, mobileRightNavItems]" :key="slotIdx">
+                    <component
+                        :is="profile.resume_url ? 'a' : 'button'"
+                        v-if="slotItems === null"
+                        :href="profile.resume_url || undefined"
+                        :target="profile.resume_url ? '_blank' : undefined"
+                        :rel="profile.resume_url ? 'noopener noreferrer' : undefined"
+                        :download="profile.resume_url ? '' : undefined"
+                        :type="profile.resume_url ? undefined : 'button'"
+                        aria-label="Download CV"
+                        class="group flex min-w-0 w-full flex-col items-center justify-end gap-2 px-0.5 pb-1.5 text-center"
+                    >
+                        <span class="-mt-8 flex h-12 w-12 items-center justify-center rounded-full bg-[linear-gradient(135deg,#6674ff,#4d59e8)] text-white shadow-[0_8px_20px_rgba(91,99,255,0.36)] ring-4 ring-white transition-transform duration-200 group-hover:-translate-y-0.5 group-active:scale-95">
+                            <AppIcon name="download" class="h-5 w-5 shrink-0" />
+                        </span>
+                        <span class="w-full truncate text-[11px] font-semibold text-[#5b63ff] sm:text-[12px]">CV</span>
+                    </component>
+                    <template v-else>
+                        <a
+                            v-for="item in slotItems"
+                            :key="item.key"
+                            :href="item.href"
+                            class="flex min-w-0 w-full flex-col items-center justify-center gap-1 rounded-[14px] px-0.5 py-1.5 text-center"
+                            :class="activeNavPage === item.key ? 'text-[#5d64ff]' : 'text-[#66738f]'"
+                        >
+                            <span class="flex h-6 w-6 items-center justify-center">
+                                <AppIcon :name="item.icon" class="h-5 w-5 shrink-0" />
+                            </span>
+                            <span class="w-full truncate text-[11px] font-medium sm:text-[12px]">{{ item.label }}</span>
+                        </a>
+                    </template>
+                </template>
             </div>
         </nav>
         <ImageLightbox
