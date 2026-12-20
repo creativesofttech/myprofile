@@ -28,19 +28,26 @@ defineProps({
     },
 });
 
-const emit = defineEmits(['close']);
+const emit = defineEmits(['close', 'preview-avatar']);
 </script>
 
 <template>
     <div>
         <div class="flex flex-col items-center">
             <div class="flex h-[120px] w-[120px] items-center justify-center rounded-full bg-[radial-gradient(circle_at_30%_30%,#4156c8_0%,#33418a_55%,#27335e_100%)] xl:h-[148px] xl:w-[148px]">
-                <img
+                <button
                     v-if="profile.avatar_url"
-                    :src="profile.avatar_url"
-                    :alt="profile.full_name || 'Profile avatar'"
-                    class="h-[102px] w-[102px] rounded-full object-cover xl:h-[126px] xl:w-[126px]"
+                    type="button"
+                    :aria-label="`Enlarge ${profile.full_name || 'profile'} photo`"
+                    class="group relative block h-[102px] w-[102px] cursor-zoom-in overflow-hidden rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8f9eff] xl:h-[126px] xl:w-[126px]"
+                    @click="emit('preview-avatar')"
                 >
+                    <img
+                        :src="profile.avatar_url"
+                        :alt="profile.full_name || 'Profile avatar'"
+                        class="h-full w-full rounded-full object-cover transition-transform duration-200 group-hover:scale-105"
+                    >
+                </button>
                 <div
                     v-else
                     class="flex h-[102px] w-[102px] items-center justify-center rounded-full bg-[#1b2340] text-[48px] font-semibold text-white xl:h-[126px] xl:w-[126px] xl:text-[60px]"

@@ -7,6 +7,7 @@ import ContactSection from './components/ContactSection.vue';
 import EducationSection from './components/EducationSection.vue';
 import ExperienceSection from './components/ExperienceSection.vue';
 import FeaturedProjectsList from './components/FeaturedProjectsList.vue';
+import ImageLightbox from './components/ImageLightbox.vue';
 import ProfileSidebarContent from './components/ProfileSidebarContent.vue';
 import RecentBlogPostsList from './components/RecentBlogPostsList.vue';
 import SkillsExpertiseSection from './components/SkillsExpertiseSection.vue';
@@ -165,8 +166,87 @@ const closeMobileMenu = () => {
     isMobileMenuOpen.value = false;
 };
 
+const lightboxState = ref({
+    open: false,
+    variant: 'project',
+    src: '',
+    alt: '',
+    title: '',
+    subtitle: '',
+    category: '',
+    link: '',
+    items: [],
+    index: -1,
+});
+
+const applyProjectToLightbox = (project, items, index) => {
+    lightboxState.value = {
+        open: true,
+        variant: 'project',
+        src: project.featured_image_url,
+        alt: project.title || 'Project screenshot',
+        title: project.title || '',
+        subtitle: project.client || '',
+        category: project.category || '',
+        link: project.url || '',
+        items,
+        index,
+    };
+};
+
+const openProjectLightbox = (project, list = []) => {
+    if (!project?.featured_image_url) {
+        return;
+    }
+
+    const previewable = (list || []).filter((item) => Boolean(item?.featured_image_url));
+    const idx = previewable.findIndex(
+        (item) => (project.id && item.id === project.id) || item.featured_image_url === project.featured_image_url,
+    );
+
+    applyProjectToLightbox(project, previewable, idx >= 0 ? idx : 0);
+};
+
+const openAvatarLightbox = () => {
+    if (!props.profile?.avatar_url) {
+        return;
+    }
+
+    if (isMobileMenuOpen.value) {
+        closeMobileMenu();
+    }
+
+    lightboxState.value = {
+        open: true,
+        variant: 'avatar',
+        src: props.profile.avatar_url,
+        alt: props.profile.full_name || 'Profile avatar',
+        title: props.profile.full_name || '',
+        subtitle: props.profile.role || '',
+        category: '',
+        link: '',
+        items: [],
+        index: -1,
+    };
+};
+
+const stepLightbox = (delta) => {
+    const items = lightboxState.value.items;
+    if (!items || items.length < 2) {
+        return;
+    }
+
+    const current = lightboxState.value.index >= 0 ? lightboxState.value.index : 0;
+    const nextIndex = (current + delta + items.length) % items.length;
+    applyProjectToLightbox(items[nextIndex], items, nextIndex);
+};
+
+const closeLightbox = () => {
+    lightboxState.value.open = false;
+};
+
 const onKeyDown = (event) => {
-    if (event.key === 'Escape' && isMobileMenuOpen.value) {
+    if (event.key === 'Escape' && !lightboxState.value.open && isMobileMenuOpen.value) {
         closeMobileMenu();
     }
 };
@@ -337,6 +417,7 @@ onBeforeUnmount(() => {
                     :socials="socials"
                     :nav-items="navItems"
                     :current-page="activeNavPage"
+                    @preview-avatar="openAvatarLightbox"
                 />
             </aside>
 
@@ -426,12 +507,19 @@ onBeforeUnmount(() => {
                             </div>
 
                             <div class="mx-auto flex h-[140px] w-[140px] items-center justify-center rounded-full bg-[radial-gradient(circle_at_30%_30%,#ecebff_0%,#e7e6ff_60%,#e3e0ff_100%)] sm:h-[210px] sm:w-[210px]">
-                                <img
+                                <button
                                     v-if="profile.avatar_url"
-                                    :src="profile.avatar_url"
-                                    :alt="profile.full_name || 'Profile avatar'"
-                                    class="h-[120px] w-[120px] rounded-full object-cover sm:h-[180px] sm:w-[180px]"
+                                    type="button"
+                                    :aria-label="`Enlarge ${profile.full_name || 'profile'} photo`"
+                                    class="group block h-[120px] w-[120px] cursor-zoom-in overflow-hidden rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5b6be1] sm:h-[180px] sm:w-[180px]"
+                                    @click="openAvatarLightbox"
                                 >
+                                    <img
+                                        :src="profile.avatar_url"
+                                        :alt="profile.full_name || 'Profile avatar'"
+                                        class="h-full w-full rounded-full object-cover transition-transform duration-200 group-hover:scale-105"
+                                    >
+                                </button>
                                 <div v-else class="flex h-[120px] w-[120px] items-center justify-center rounded-full bg-[linear-gradient(180deg,#1d2438_0%,#111827_100%)] text-[56px] font-semibold text-white sm:h-[180px] sm:w-[180px] sm:text-[78px]">
                                     {{ profile.initial || 'R' }}
                                 </div>
@@ -465,7 +553,11 @@ onBeforeUnmount(() => {
                                 <a href="/projects" class="text-[15px] font-medium text-[#5d64ff]">View All →</a>
                             </div>
 
-                            <FeaturedProjectsList :projects="featuredProjects" variant="mobile" />
+                            <FeaturedProjectsList
+                                :projects="featuredProjects"
+                                variant="mobile"
+                                @preview="openProjectLightbox($event, featuredProjects)"
+                            />
                         </div>
 
                         <div class="mt-10 border-t border-[#eef1f6] pt-7">
@@ -558,7 +650,11 @@ onBeforeUnmount(() => {
                                 </div>
                                 <a href="/projects" class="text-[15px] font-medium text-[#5d64ff] transition hover:underline">View All →</a>
                             </div>
-                            <FeaturedProjectsList :projects="featuredProjects" variant="desktop" />
+                            <FeaturedProjectsList
+                                :projects="featuredProjects"
+                                variant="desktop"
+                                @preview="openProjectLightbox($event, featuredProjects)"
+                            />
 
                             <div class="mt-9 border-t border-[#eef1f6] pt-8">
                                 <div class="flex items-center justify-between gap-4">
@@ -614,6 +710,7 @@ onBeforeUnmount(() => {
                         variant="grid"
                         :show-featured-badge="true"
                         empty-text="No active projects available yet."
+                        @preview="openProjectLightbox($event, filteredProjects)"
                     />
                 </section>
 
@@ -646,6 +743,7 @@ onBeforeUnmount(() => {
                     :current-page="activeNavPage"
                     :show-menus="true"
                     @close="closeMobileMenu"
+                    @preview-avatar="openAvatarLightbox"
                 />
             </aside>
         </div>
@@ -666,5 +764,20 @@ onBeforeUnmount(() => {
                 </a>
             </div>
         </nav>
+        <ImageLightbox
+            :open="lightboxState.open"
+            :variant="lightboxState.variant"
+            :src="lightboxState.src"
+            :alt="lightboxState.alt"
+            :title="lightboxState.title"
+            :subtitle="lightboxState.subtitle"
+            :category="lightboxState.category"
+            :link="lightboxState.link"
+            :current-index="lightboxState.index"
+            :total-count="lightboxState.items.length"
+            @close="closeLightbox"
+            @prev="stepLightbox(-1)"
+            @next="stepLightbox(1)"
+        />
     </div>
 </template>

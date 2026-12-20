@@ -19,6 +19,8 @@ defineProps({
     },
 });
 
+const emit = defineEmits(['preview']);
+
 const SCROLL_SPEED = 520;
 
 const applyPreviewScroll = (event, active) => {
@@ -86,14 +88,29 @@ const applyPreviewScroll = (event, active) => {
                     data-scroll-viewport
                     class="relative h-[118px] overflow-hidden rounded-[12px] bg-[linear-gradient(135deg,#0d1930,#24365f_52%,#1d2e57)]"
                 >
-                    <img
+                    <button
                         v-if="project.featured_image_url"
-                        data-scroll-img
-                        :src="project.featured_image_url"
-                        :alt="project.title"
-                        loading="lazy"
-                        class="block h-auto min-h-full w-full object-cover object-top transition-transform ease-in-out will-change-transform"
+                        type="button"
+                        :aria-label="`Preview ${project.title} screenshot`"
+                        class="group relative block h-full w-full cursor-zoom-in overflow-hidden text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5b6be1]"
+                        @click="emit('preview', project)"
                     >
+                        <img
+                            data-scroll-img
+                            :src="project.featured_image_url"
+                            :alt="project.title"
+                            loading="lazy"
+                            class="block h-auto min-h-full w-full object-cover object-top transition-transform ease-in-out will-change-transform"
+                        >
+                        <span class="pointer-events-none absolute right-2 bottom-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#0f172a]/75 text-white opacity-0 shadow-sm backdrop-blur-xs transition-opacity duration-200 group-hover:opacity-100">
+                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="15 3 21 3 21 9" />
+                                <polyline points="9 21 3 21 3 15" />
+                                <line x1="21" y1="3" x2="14" y2="10" />
+                                <line x1="3" y1="21" x2="10" y2="14" />
+                            </svg>
+                        </span>
+                    </button>
                     <div v-else class="flex h-full items-center justify-center p-3">
                         <div class="flex h-full w-full items-center justify-center rounded-[10px] border border-white/8 bg-white/4">
                             <div class="grid w-full grid-cols-4 gap-2 px-4">
@@ -115,14 +132,29 @@ const applyPreviewScroll = (event, active) => {
                     :class="variant === 'grid' ? 'aspect-[16/10]' : 'h-[160px] sm:h-full'"
                     class="relative overflow-hidden"
                 >
-                    <img
+                    <button
                         v-if="project.featured_image_url"
-                        data-scroll-img
-                        :src="project.featured_image_url"
-                        :alt="project.title"
-                        loading="lazy"
-                        class="block h-auto min-h-full w-full object-cover object-top transition-transform ease-in-out will-change-transform"
+                        type="button"
+                        :aria-label="`Preview ${project.title} screenshot`"
+                        class="group relative block h-full w-full cursor-zoom-in overflow-hidden text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5b6be1]"
+                        @click="emit('preview', project)"
                     >
+                        <img
+                            data-scroll-img
+                            :src="project.featured_image_url"
+                            :alt="project.title"
+                            loading="lazy"
+                            class="block h-auto min-h-full w-full object-cover object-top transition-transform ease-in-out will-change-transform"
+                        >
+                        <span class="pointer-events-none absolute right-2.5 bottom-2.5 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#0f172a]/75 text-white opacity-0 shadow-sm backdrop-blur-xs transition-opacity duration-200 group-hover:opacity-100">
+                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="15 3 21 3 21 9" />
+                                <polyline points="9 21 3 21 3 15" />
+                                <line x1="21" y1="3" x2="14" y2="10" />
+                                <line x1="3" y1="21" x2="10" y2="14" />
+                            </svg>
+                        </span>
+                    </button>
                     <div
                         v-else
                         class="flex h-full items-center justify-center p-3"
