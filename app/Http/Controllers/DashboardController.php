@@ -36,9 +36,13 @@ class DashboardController extends Controller
         $messagesThisMonth = ContactMessage::query()->where('created_at', '>=', $startOfMonth)->count();
 
         $totalBlogs = BlogPost::query()->count();
-        $publishedBlogs = BlogPost::query()->where('status', 'published')->count();
-        $draftBlogs = max(0, $totalBlogs - $publishedBlogs);
+        $publishedBlogs = BlogPost::query()->published()->count();
+        $scheduledBlogs = BlogPost::query()->scheduledFuture()->count();
+        $draftBlogs = BlogPost::query()->where('status', 'draft')->count();
         $blogsThisMonth = BlogPost::query()->where('created_at', '>=', $startOfMonth)->count();
+        $blogBreakdown = $scheduledBlogs > 0
+            ? "{$publishedBlogs} published · {$scheduledBlogs} scheduled · {$draftBlogs} draft"
+            : "{$publishedBlogs} published · {$draftBlogs} draft";
 
         $overviewSegments = [
             ['label' => 'Featured Active', 'count' => $featuredActiveProjects, 'color' => '#5d4cf9', 'dotClass' => 'bg-[#5d4cf9]'],
@@ -81,7 +85,7 @@ class DashboardController extends Controller
                 [
                     'label' => 'Blogs',
                     'value' => (string) $totalBlogs,
-                    'note' => $totalBlogs > 0 ? "{$publishedBlogs} published · {$draftBlogs} draft" : 'No blog posts yet',
+                    'note' => $totalBlogs > 0 ? $blogBreakdown : 'No blog posts yet',
                     'accent' => $blogsThisMonth > 0 ? "+{$blogsThisMonth}" : null,
                     'tone' => 'bg-[linear-gradient(135deg,#715021_0%,#8d6424_100%)]',
                     'icon' => 'doc',

@@ -1,0 +1,60 @@
+<h2>Why Schema Changes Break Production Deploys</h2>
+<p>In fast-moving Laravel products, migrations rarely fail because of syntax errors—they fail because database schema updates and PHP code deployments do not happen at the exact same millisecond. On shared hosting or multi-worker deployments, incoming HTTP requests and queued jobs may execute older PHP code against a newly migrated schema, or newer PHP code before a migration completes.</p>
+<p>Renaming a column, tightening a <code>NOT NULL</code> constraint without a default, or running a heavy <code>ALTER TABLE</code> on a busy table creates an immediate window for 500 errors and lock timeouts. Treating schema changes as backward-compatible steps eliminates that risk.</p>
+
+<h2>The Expand, Backfill, and Contract Workflow</h2>
+<p>Rather than altering active columns in place, split every risky schema change across three safe phases so old and new application code always agree on how to read and write data.</p>
+<ol>
+  <li><strong>Expand:</strong> Add new nullable columns, shadow tables, or non-unique helper indexes first. Existing application code ignores them safely, while new deploys can start writing to both formats.</li>
+  <li><strong>Backfill in Chunks:</strong> Migrate historical rows asynchronously or in small primary-key batches instead of locking the entire table with one giant query.</li>
+  <li><strong>Contract:</strong> Once the new code is live and every worker reads solely from the new column, ship a small follow-up cleanup migration to remove the deprecated column or index.</li>
+</ol>
+
+<h2>Avoid Long Table Locks During Backfills</h2>
+<p>Single-statement <code>UPDATE</code> queries across tens of thousands of rows hold row locks, inflate transaction logs, and stall unrelated writes on customer-facing endpoints. Use <code>chunkById()</code> so MySQL commits small batches rapidly and releases locks between iterations.</p>
+
+<pre><code>// Bad: locks large tables inside one long transaction
+BlogPost::query()
+    -&gt;whereNull('published_at')
+    -&gt;where('status', 'published')
+    -&gt;update(['published_at' =&gt; DB::raw('created_at')]);
+
+// Better: bounded primary-key chunks keep traffic responsive
+BlogPost::query()
+    -&gt;whereNull('published_at')
+    -&gt;where('status', 'published')
+    -&gt;chunkById(200, function ($posts): void {
+        foreach ($posts as $post) {
+            $post-&gt;update(['published_at' =&gt; $post-&gt;created_at ?? now()]);
+        }
+    });</code></pre>
+
+<h2>Guardrails for Rollbacks and Shared Hosting Deploys</h2>
+<p>Shared hosts like Hostinger often run Git deployments followed by an SSH artisan step. If a migration fails partway through or you need to roll back a release quickly, destructive <code>down()</code> methods or mixed data-plus-schema migrations make recovery painful.</p>
+<ul>
+  <li><strong>Separate Schema from Data:</strong> Keep <code>database/migrations/</code> strictly focused on structural DDL changes and move repeatable data population into dedicated seeders.</li>
+  <li><strong>Check Before Dropping:</strong> Guard optional indexes or columns with <code>Schema::hasColumn()</code> when writing cleanup migrations that target heterogeneous environments.</li>
+  <li><strong>Always Backup First:</strong> Snapshot critical tables before running destructive contract steps on production data.</li>
+</ul>
+
+<h2>Designing Idempotent Production Seeders</h2>
+<p>Portfolio projects, blog categories, SEO defaults, and role permissions should be safe to re-run after every deployment. If running a seeder twice throws a duplicate-key error or creates twin records, teams quickly stop automating it.</p>
+
+<pre><code>$category = BlogCategory::query()-&gt;firstOrCreate(
+    ['slug' =&gt; Str::slug($name)],
+    ['name' =&gt; $name],
+);
+
+if (BlogPost::query()-&gt;where('slug', $article['slug'])-&gt;exists()) {
+    return;
+}</code></pre>
+
+<p>Pair idempotent <code>firstOrCreate()</code> or <code>updateOrCreate()</code> seeders with wrapping <code>DB::transaction()</code> blocks and media-existence checks (`Storage::disk('public')->exists(...)`). Whenever a release adds new seeded content, running the targeted seeder applies only missing items while preserving every manual edit made in the admin panel.</p>
+
+<h2>Pre-Deploy Verification Checklist</h2>
+<blockquote>A migration and seeder pair is only production-ready when running it twice against a realistic copy of your database produces the exact same clean state with zero warnings.</blockquote>
+<ul>
+  <li>Verify the migration runs cleanly on both empty SQLite/MySQL test databases and seeded staging snapshots.</li>
+  <li>Confirm new nullable defaults do not break existing API payloads or Blade/Vue props.</li>
+  <li>Run your feature test suite immediately after migrating and seeding so schema drift is caught before traffic hits the route.</li>
+</ul>

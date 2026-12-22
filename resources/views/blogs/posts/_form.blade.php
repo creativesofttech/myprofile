@@ -11,6 +11,10 @@
         ->all();
 
     $statusValue = old('status', $isEdit ? $post->status : 'draft');
+    $publishedAtValue = old(
+        'published_at',
+        $isEdit && $post->published_at ? $post->published_at->format('Y-m-d\TH:i') : '',
+    );
     $ogImageSource = old('seo.og_image_source', $seo->og_image_source ?? 'default');
     $twitterUseOg = (bool) old('seo.twitter_use_og', $seo?->twitter_use_og ?? true);
     $twitterImageSource = old('seo.twitter_image_source', $seo->twitter_image_source ?? 'og');
@@ -31,13 +35,17 @@
             </a>
             <div class="mt-2 flex flex-wrap items-center gap-3">
                 <h2 class="text-[26px] font-semibold text-white">{{ $isEdit ? 'Edit Post' : 'New Post' }}</h2>
-                @if ($isEdit && $post->status === 'published')
+                @if ($isEdit && $post->isLive())
                     <a href="{{ route('blog.show', $post->slug) }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-full border border-[#5d66ff]/35 bg-[#232a5c] px-3 py-1 text-[12px] font-medium text-[#a3abff] transition hover:brightness-110">
                         <span>Live: /blog/{{ $post->slug }}</span>
                         <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                             <path d="M14 4h6v6M10 14 20 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                     </a>
+                @elseif ($isEdit && $post->isScheduled())
+                    <span class="inline-flex items-center gap-1.5 rounded-full border border-[#f59e0b]/35 bg-[#3a2a12] px-3 py-1 text-[12px] font-medium text-[#fbbf24]">
+                        Scheduled: {{ $post->published_at->format('d M Y, h:i A') }} IST
+                    </span>
                 @endif
             </div>
         </div>
@@ -348,19 +356,40 @@
                     class="h-[58px] w-full rounded-[18px] border border-white/8 bg-[#161e34] px-4 text-[15px] text-white outline-none transition focus:border-[#5d66ff]"
                 >
                     <option value="draft" @selected($statusValue === 'draft')>Draft</option>
+                    <option value="scheduled" @selected($statusValue === 'scheduled')>Scheduled</option>
                     <option value="published" @selected($statusValue === 'published')>Published</option>
                 </select>
+
+                <div id="blog-schedule-box" class="mt-4">
+                    <label for="blog-published-at" class="mb-2 block text-[13px] font-medium text-white/80">
+                        Publish Date &amp; Time <span class="text-white/45">(IST)</span>
+                    </label>
+                    <input
+                        id="blog-published-at"
+                        name="published_at"
+                        type="datetime-local"
+                        value="{{ $publishedAtValue }}"
+                        class="h-[48px] w-full rounded-[14px] border border-white/8 bg-white/[0.04] px-3.5 text-[14px] text-white outline-none transition focus:border-[#5d66ff]"
+                    >
+                    <p class="mt-1.5 text-[12px] text-white/48">Required when status is Scheduled. Goes live automatically at this time.</p>
+                    @error('published_at')
+                        <p class="mt-1.5 text-[13px] text-[#ff9a9a]">{{ $message }}</p>
+                    @enderror
+                </div>
+
                 @if ($isEdit && $post->published_at)
-                    <p class="mt-2 text-[12px] text-white/55">Published {{ $post->published_at->format('d M Y, h:i A') }}</p>
+                    <p class="mt-3 text-[12px] text-white/55">
+                        {{ $post->isScheduled() ? 'Scheduled for' : 'Published' }} {{ $post->published_at->format('d M Y, h:i A') }}
+                    </p>
                 @endif
 
                 <div class="mt-4 flex flex-wrap items-center gap-2.5">
                     <button type="submit" name="save_action" value="save" class="inline-flex h-[46px] items-center justify-center rounded-[14px] bg-[linear-gradient(90deg,#5a49f8_0%,#5c67ff_100%)] px-5 text-[14px] font-medium text-white shadow-[0_14px_24px_rgba(90,86,255,0.22)] transition hover:brightness-110">
                         Save Post
                     </button>
-                    @if ($statusValue === 'draft')
+                    @if (in_array($statusValue, ['draft', 'scheduled'], true))
                         <button type="submit" name="save_action" value="publish" class="inline-flex h-[46px] items-center justify-center rounded-[14px] border border-white/10 bg-white/[0.05] px-4 text-[14px] font-medium text-white/90 transition hover:bg-white/[0.09]">
-                            Publish
+                            Publish Now
                         </button>
                     @endif
                     @if ($isEdit)
@@ -571,6 +600,20 @@
         twUseOg?.addEventListener('change', syncSeoBoxes);
         twSource?.addEventListener('change', syncSeoBoxes);
         syncSeoBoxes();
+
+        const statusSelect = document.getElementById('blog-status');
+        const publishedAtInput = document.getElementById('blog-published-at');
+        const syncScheduleDefault = () => {
+            if (!statusSelect || !publishedAtInput) return;
+            if (statusSelect.value === 'scheduled' && !publishedAtInput.value) {
+                const tomorrow = new Date();
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                tomorrow.setHours(9, 0, 0, 0);
+                const pad = (n) => String(n).padStart(2, '0');
+                publishedAtInput.value = `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth() + 1)}-${pad(tomorrow.getDate())}T09:00`;
+            }
+        };
+        statusSelect?.addEventListener('change', syncScheduleDefault);
 
         document.querySelectorAll('[data-preview-target]').forEach((input) => {
             input.addEventListener('change', () => {

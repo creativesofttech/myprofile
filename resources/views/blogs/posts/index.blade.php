@@ -11,6 +11,11 @@
                         <span class="rounded-full bg-[#173922] px-3 py-1 text-[12px] font-medium text-[#79df99]">
                             {{ $stats['published'] }} published
                         </span>
+                        @if (($stats['scheduled'] ?? 0) > 0)
+                            <span class="rounded-full border border-[#f59e0b]/35 bg-[#3a2a12] px-3 py-1 text-[12px] font-medium text-[#fbbf24]">
+                                {{ $stats['scheduled'] }} scheduled
+                            </span>
+                        @endif
                         <span class="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[12px] text-white/65">
                             {{ $stats['draft'] }} draft
                         </span>
@@ -57,6 +62,7 @@
                         >
                             <option value="" @selected($status === '')>All statuses</option>
                             <option value="published" @selected($status === 'published')>Published</option>
+                            <option value="scheduled" @selected($status === 'scheduled')>Scheduled</option>
                             <option value="draft" @selected($status === 'draft')>Draft</option>
                         </select>
                     </div>
@@ -130,19 +136,28 @@
                                             @endif
                                         </td>
                                         <td class="px-4 py-4">
-                                            <span class="{{ $post->status === 'published' ? 'bg-[#173922] text-[#79df99]' : 'border border-white/10 bg-white/[0.04] text-white/65' }} inline-flex rounded-full px-3 py-1 text-[12px] font-medium">
-                                                {{ $post->status === 'published' ? 'Published' : 'Draft' }}
+                                            @php($effectiveStatus = $post->effectiveStatus())
+                                            <span class="{{ match ($effectiveStatus) {
+                                                'published' => 'bg-[#173922] text-[#79df99]',
+                                                'scheduled' => 'border border-[#f59e0b]/35 bg-[#3a2a12] text-[#fbbf24]',
+                                                default => 'border border-white/10 bg-white/[0.04] text-white/65',
+                                            } }} inline-flex rounded-full px-3 py-1 text-[12px] font-medium">
+                                                {{ match ($effectiveStatus) {
+                                                    'published' => 'Published',
+                                                    'scheduled' => 'Scheduled',
+                                                    default => 'Draft',
+                                                } }}
                                             </span>
                                         </td>
                                         <td class="whitespace-nowrap px-4 py-4 text-white/62">
-                                            {{ $post->published_at ? $post->published_at->format('d M Y') : '—' }}
+                                            {{ $post->published_at ? $post->published_at->format('d M Y, h:i A') : '—' }}
                                         </td>
                                         <td class="whitespace-nowrap px-4 py-4 text-white/62">
                                             {{ $post->updated_at->format('d M Y') }}
                                         </td>
                                         <td class="whitespace-nowrap px-5 py-4 text-right">
                                             <div class="inline-flex items-center gap-2">
-                                                @if ($post->status === 'published')
+                                                @if ($post->isLive())
                                                     <a
                                                         href="{{ route('blog.show', $post->slug) }}"
                                                         target="_blank"

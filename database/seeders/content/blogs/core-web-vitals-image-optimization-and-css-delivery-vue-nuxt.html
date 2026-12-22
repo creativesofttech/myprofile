@@ -1,0 +1,45 @@
+<h2>Why Core Web Vitals Decide First Impressions</h2>
+<p>Modern Vue.js and Nuxt.js interfaces feel effortless when transitions are crisp and layouts stay rock-solid on 4G mobile connections. Yet even clean component architectures quickly score poorly on Core Web Vitals when raw images, shifting async cards, or heavy client bundles delay first paint and interaction readiness.</p>
+<p>Improving Largest Contentful Paint (LCP), Cumulative Layout Shift (CLS), and Interaction to Next Paint (INP) rarely requires rewriting an entire frontend. Focusing on media weight, layout geometry, and hydration cost solves nearly every real-world bottleneck.</p>
+
+<h2>Mastering LCP with Sized WebP Media</h2>
+<p>On content-rich pages—project portfolios, dashboards, and blogs—the LCP element is almost always a featured cover image or profile banner. Serving uncompressed PNGs or full-resolution uploads forces browsers to download megabytes before rendering the hero fold.</p>
+<ul>
+  <li><strong>Normalize to WebP on Upload:</strong> Convert uploaded JPG and PNG screenshots to WebP at a practical target width (such as <code>1024px</code> or <code>1200px</code> for wide banners) to cut file weight by 70–85%.</li>
+  <li><strong>Prioritize Above the Fold:</strong> Leave the primary hero image eager-loaded while marking below-the-fold cards, blog archives, and drawer thumbnails with <code>loading="lazy"</code>.</li>
+  <li><strong>Avoid Giant Inline Data URIs:</strong> Keep SVG icons small and inline while storing rich raster illustrations as cacheable static or storage WebP files.</li>
+</ul>
+
+<h2>Eliminating CLS with Explicit Frame Ratios</h2>
+<p>Layout shift happens when images or dynamic widgets mount without reserved vertical height, pushing text and buttons downward just as a visitor reaches to tap them. Locking media containers to explicit aspect ratios keeps the page geometry stable from frame zero.</p>
+
+<pre><code>&lt;!-- Unstable: height jumps once the remote image finishes decoding --&gt;
+&lt;img :src="post.featured_image_url" :alt="post.title" class="w-full rounded-[14px]"&gt;
+
+&lt;!-- Stable: browser reserves exact 16:9 space immediately --&gt;
+&lt;div class="aspect-[16/9] overflow-hidden rounded-[14px] bg-[#eef1fa]"&gt;
+  &lt;img
+    :src="post.featured_image_url"
+    :alt="post.title"
+    loading="lazy"
+    class="h-full w-full object-cover"
+  &gt;
+&lt;/div&gt;</code></pre>
+
+<p>The same discipline applies to carousels and filterable lists. Measure container widths once using a single <code>ResizeObserver</code> instead of polling layout metrics during scroll events, and give sticky or fixed mobile navigation bars explicit height compensation on the main container.</p>
+
+<h2>Improving INP by Slimming Reactive Work</h2>
+<p>Interaction to Next Paint measures how quickly the UI responds visually after a user clicks a filter tab, opens a lightbox modal, or toggles a drawer. Slow INP usually stems from heavy synchronous work inside click handlers or oversized reactive watchers.</p>
+<ol>
+  <li><strong>Keep Computed Props Pure:</strong> Derive filtered project lists and counts cleanly from normalized arrays without triggering side effects or deep cloning inside render loops.</li>
+  <li><strong>Mount Modals Lazily:</strong> Render lightboxes and drawers conditionally inside <code>&lt;Teleport to="body"&gt;</code> so closed overlays pay zero DOM or transition cost on initial page load.</li>
+  <li><strong>Use GPU-Friendly Animations:</strong> Animate <code>transform</code> and <code>opacity</code> on hover-scroll previews and sticky headers rather than changing <code>top</code>, <code>height</code>, or <code>margin</code> properties that force browser reflows.</li>
+</ol>
+
+<h2>Lean Tailwind CSS &amp; Vite Bundle Hygiene</h2>
+<p>Utility CSS frameworks stay tiny in production only when unused styles are purged properly and third-party scripts stay isolated. Split heavy rich-text editors, charting scripts, or admin-only JavaScript away from public visitor entrypoints so public pages download the smallest possible bundle.</p>
+
+<blockquote>Fast interfaces feel trustworthy. Every 500ms shaved off mobile render time measurably increases how many visitors actually scroll through your work and click through to contact you.</blockquote>
+
+<h2>Ongoing Performance Routine</h2>
+<p>Before shipping major UI changes, audit network payload sizes on a throttled mobile profile in Chrome DevTools, verify zero console warnings during tab switches, and confirm all newly seeded images are properly compressed WebP files under 100 KB.</p>

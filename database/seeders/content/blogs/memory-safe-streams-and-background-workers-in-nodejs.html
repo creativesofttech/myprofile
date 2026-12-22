@@ -1,0 +1,61 @@
+<h2>The Hidden Danger of Buffering Full Payloads</h2>
+<p>Node.js excels at non-blocking I/O, making it ideal for real-time webhook consumers, banking transaction sync services, and export generators. However, its single-threaded event loop and bounded default V8 heap become unforgiving the moment code buffers a 50 MB CSV upload or thousands of unpaginated JSON records into memory at once.</p>
+<p>When concurrent requests each allocate large arrays in memory, garbage collection pauses spike, health checks fail, and the worker process frequently crashes with an out-of-memory error.</p>
+
+<h2>Streaming With Built-In Backpressure</h2>
+<p>Node streams solve memory spikes by processing chunks incrementally while enforcing <strong>backpressure</strong>—automatically pausing upstream reads whenever downstream database inserts or API writes fall behind.</p>
+<p>Always prefer <code>stream/promises</code> <code>pipeline()</code> over legacy manual <code>.pipe()</code> chaining because <code>pipeline()</code> propagates errors cleanly across every stage and destroys streams automatically if any step throws.</p>
+
+<pre><code>import { pipeline } from 'node:stream/promises';
+
+export async function processSyncFeed(sourceStream, persistBatch) {
+  let batch = [];
+
+  await pipeline(sourceStream, async function* chunkToDatabase(source) {
+    for await (const item of source) {
+      batch.push(normalizeRecord(item));
+
+      if (batch.length &gt;= 150) {
+        await persistBatch(batch);
+        batch = [];
+      }
+    }
+
+    if (batch.length &gt; 0) {
+      await persistBatch(batch);
+    }
+  });
+}</code></pre>
+
+<h2>Batching Writes Instead of Spawning Unbounded Promises</h2>
+<p>A common Node.js mistake when iterating over streams or arrays is calling <code>Promise.all(records.map(saveToDb))</code> without limiting concurrency. On a dataset of 10,000 rows, firing 10,000 simultaneous queries immediately exhausts MySQL or PostgreSQL connection pools.</p>
+<ul>
+  <li><strong>Fixed Batch Sizes:</strong> Accumulate chunks of 100–250 normalized items and issue a single bulk upsert or transaction per batch.</li>
+  <li><strong>Explicit Concurrency Caps:</strong> When calling third-party REST APIs (such as Plaid or Firebase), limit concurrent HTTP calls with a small semaphore or worker pool of 3–5 in-flight requests.</li>
+  <li><strong>External Pagination Cursors:</strong> Persist the upstream cursor token only <em>after</em> its corresponding database batch commits, allowing interrupted syncs to resume cleanly without skipping data.</li>
+</ul>
+
+<h2>Graceful Shutdowns and Draining In-Flight Workers</h2>
+<p>Deployments, container restarts, and server reloads send <code>SIGTERM</code> or <code>SIGINT</code> signals. Killing a worker mid-stream leaves partial batches, dangling locks, and duplicate retry storms.</p>
+<ol>
+  <li>Stop accepting new HTTP requests or queue jobs immediately upon receiving <code>SIGTERM</code>.</li>
+  <li>Set an internal shutdown flag checked between stream chunks so active batches finish committing cleanly.</li>
+  <li>Close database connection pools and Redis clients once active pipelines drain, respecting a bounded force-exit timeout.</li>
+</ol>
+
+<h2>Handling Poison Messages with Dead-Letter Queues</h2>
+<p>One malformed webhook payload or invalid UTF-8 string should never block thousands of valid customer records behind endless retries. Validate incoming items early with strict schemas, apply bounded exponential backoff for transient <code>429</code>/<code>5xx</code> network failures, and route permanently invalid payloads to a dead-letter store with the failure reason attached.</p>
+
+<h2>Monitoring Memory and Event-Loop Lag</h2>
+<p>Even with streaming pipelines in place, silent listener leaks or growing in-memory caches can gradually erode worker stability over multi-day runs. Track <code>process.memoryUsage().heapUsed</code>, queue depth, batch duration, and event-loop lag metrics in lightweight structured logs after every job completes.</p>
+<p>If a worker detects unusually slow downstream database writes or rising heap pressure between batches, pause queue polling briefly and emit an alert so operators catch contention before customers experience webhook timeouts.</p>
+
+<blockquote>High-throughput Node.js workers stay boring in production when memory stays flat, concurrency stays bounded, and failures are isolated instead of retried blindly.</blockquote>
+
+<h2>Conclusion &amp; Production Worker Checklist</h2>
+<p>By pairing <code>pipeline()</code> backpressure with chunked database upserts, cursor checkpoints, graceful shutdown hooks, and dead-letter isolation, Node.js and Express background services process massive workloads reliably on modest server hardware.</p>
+<ul>
+  <li>Keep memory bounded by streaming large feeds rather than loading whole arrays into heap memory.</li>
+  <li>Enforce fixed batch sizes and strict connection-pool concurrency limits during database writes.</li>
+  <li>Verify <code>SIGTERM</code> draining and dead-letter routing under simulated retry storms before shipping.</li>
+</ul>

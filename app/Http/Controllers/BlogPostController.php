@@ -8,6 +8,7 @@ use App\Models\BlogPost;
 use App\Models\BlogTag;
 use App\Services\SeoMetadataService;
 use App\Services\WebpImageService;
+use Carbon\CarbonInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -27,8 +28,12 @@ class BlogPostController extends Controller
             ->latest('updated_at')
             ->latest('id');
 
-        if (in_array($status, ['published', 'draft'], true)) {
-            $query->where('status', $status);
+        if ($status === 'published') {
+            $query->published();
+        } elseif ($status === 'scheduled') {
+            $query->scheduledFuture();
+        } elseif ($status === 'draft') {
+            $query->where('status', 'draft');
         }
 
         if ($search !== '') {
@@ -46,7 +51,8 @@ class BlogPostController extends Controller
             'status' => $status,
             'stats' => [
                 'total' => BlogPost::query()->count(),
-                'published' => BlogPost::query()->where('status', 'published')->count(),
+                'published' => BlogPost::query()->published()->count(),
+                'scheduled' => BlogPost::query()->scheduledFuture()->count(),
                 'draft' => BlogPost::query()->where('status', 'draft')->count(),
             ],
         ]);
@@ -73,7 +79,7 @@ class BlogPostController extends Controller
         }
 
         $attrs['slug'] = $this->uniqueSlug($attrs['slug']);
-        $attrs['published_at'] = $attrs['status'] === 'published' ? now() : null;
+        $attrs['published_at'] = $this->resolvePublishedAt($request, $attrs['status']);
 
         $post = DB::transaction(function () use ($attrs, $categoryIds, $tagIds, $seoData, $request, $seo): BlogPost {
             $post = BlogPost::query()->create($attrs);
@@ -128,9 +134,7 @@ class BlogPostController extends Controller
         }
 
         $attrs['slug'] = $this->uniqueSlug($attrs['slug'], $blogPost);
-        $attrs['published_at'] = $attrs['status'] === 'published'
-            ? ($blogPost->published_at ?? now())
-            : null;
+        $attrs['published_at'] = $this->resolvePublishedAt($request, $attrs['status'], $blogPost->published_at);
 
         DB::transaction(function () use ($blogPost, $attrs, $categoryIds, $tagIds, $seoData, $request, $seo): void {
             $blogPost->update($attrs);
@@ -199,6 +203,26 @@ class BlogPostController extends Controller
         );
 
         return [$validated, $categoryIds, $tagIds, $seo];
+    }
+
+    private function resolvePublishedAt(
+        SaveBlogPostRequest $request,
+        string $status,
+        ?CarbonInterface $existing = null,
+    ): ?CarbonInterface {
+        if ($request->input('save_action') === 'publish') {
+            return now();
+        }
+
+        if ($status === 'draft') {
+            return null;
+        }
+
+        if ($request->filled('published_at')) {
+            return $request->date('published_at');
+        }
+
+        return $status === 'published' ? ($existing ?? now()) : null;
     }
 
     private function uniqueSlug(string $value, ?BlogPost $post = null): string

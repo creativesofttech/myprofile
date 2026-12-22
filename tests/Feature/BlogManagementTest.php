@@ -218,4 +218,68 @@ class BlogManagementTest extends TestCase
         // Draft posts cannot be viewed publicly.
         $this->get(route('blog.show', 'hidden-draft-post'))->assertNotFound();
     }
+
+    public function test_scheduled_blog_posts_stay_hidden_until_publish_time_then_go_live_automatically(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        $category = BlogCategory::query()->create(['name' => 'DevOps', 'slug' => 'devops']);
+
+        // Missing published_at when scheduling should fail validation.
+        $this->actingAs($admin)
+            ->from(route('admin.blog-posts.create'))
+            ->post(route('admin.blog-posts.store'), [
+                'title' => 'Future Scheduled Article',
+                'intro' => 'Waiting for morning slot.',
+                'content' => '<h2>Schedule</h2><p>Automated release.</p>',
+                'status' => 'scheduled',
+            ])
+            ->assertRedirect(route('admin.blog-posts.create'))
+            ->assertSessionHasErrors(['published_at']);
+
+        $publishAt = now()->addHours(4)->startOfMinute();
+
+        $this->actingAs($admin)
+            ->post(route('admin.blog-posts.store'), [
+                'title' => 'Future Scheduled Article',
+                'intro' => 'Waiting for morning slot.',
+                'content' => '<h2>Schedule</h2><p>Automated release.</p>',
+                'status' => 'scheduled',
+                'published_at' => $publishAt->format('Y-m-d\TH:i'),
+                'category_ids' => [$category->id],
+            ])
+            ->assertRedirect();
+
+        $post = BlogPost::query()->where('slug', 'future-scheduled-article')->firstOrFail();
+        $this->assertSame('scheduled', $post->status);
+        $this->assertTrue($post->isScheduled());
+        $this->assertFalse($post->isLive());
+
+        $this->actingAs($admin)
+            ->get(route('admin.blog-posts.index', ['status' => 'scheduled']))
+            ->assertOk()
+            ->assertSee('Future Scheduled Article')
+            ->assertSee('1 scheduled');
+
+        $this->actingAs($admin)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('0 published · 1 scheduled · 0 draft');
+
+        // Hidden from public pages until scheduled time arrives.
+        $this->get(route('blog.index'))
+            ->assertOk()
+            ->assertViewHas('portfolioPayload', fn (array $payload): bool => $payload['blogData']['total'] === 0 && count($payload['blogData']['categories']) === 0);
+        $this->get(route('blog.show', $post->slug))->assertNotFound();
+
+        // Automatically becomes live once scheduled timestamp passes.
+        $this->travel(5)->hours();
+
+        $this->get(route('blog.index'))
+            ->assertOk()
+            ->assertViewHas('portfolioPayload', fn (array $payload): bool => $payload['blogData']['total'] === 1 && count($payload['blogData']['categories']) === 1);
+        $this->get(route('blog.show', $post->slug))->assertOk();
+    }
 }

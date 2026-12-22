@@ -139,8 +139,8 @@ class HomeController extends Controller
             ->all();
 
         $categories = BlogCategory::query()
-            ->withCount(['posts as published_posts_count' => fn ($q) => $q->where('status', 'published')])
-            ->whereHas('posts', fn ($q) => $q->where('status', 'published'))
+            ->withCount(['posts as published_posts_count' => fn ($q) => $q->published()])
+            ->whereHas('posts', fn ($q) => $q->published())
             ->orderBy('name')
             ->get(['id', 'name', 'slug'])
             ->map(fn (BlogCategory $category) => [
@@ -153,8 +153,8 @@ class HomeController extends Controller
             ->all();
 
         $tags = BlogTag::query()
-            ->withCount(['posts as published_posts_count' => fn ($q) => $q->where('status', 'published')])
-            ->whereHas('posts', fn ($q) => $q->where('status', 'published'))
+            ->withCount(['posts as published_posts_count' => fn ($q) => $q->published()])
+            ->whereHas('posts', fn ($q) => $q->published())
             ->orderByDesc('published_posts_count')
             ->orderBy('name')
             ->limit(16)
@@ -225,8 +225,8 @@ class HomeController extends Controller
             ->all();
 
         $categories = BlogCategory::query()
-            ->withCount(['posts as published_posts_count' => fn ($q) => $q->where('status', 'published')])
-            ->whereHas('posts', fn ($q) => $q->where('status', 'published'))
+            ->withCount(['posts as published_posts_count' => fn ($q) => $q->published()])
+            ->whereHas('posts', fn ($q) => $q->published())
             ->orderBy('name')
             ->get(['id', 'name', 'slug'])
             ->map(fn (BlogCategory $category) => [

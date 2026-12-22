@@ -1,0 +1,46 @@
+<h2>Why Speed Alone Creates Technical Debt</h2>
+<p>AI agentic coding tools and "vibe coding" workflows have transformed how quickly an experienced engineer can move from idea to working software. Tasks that once took days of boilerplate—scaffolding Laravel controllers, wiring Vue components, writing migrations, and styling admin screens—now happen in minutes.</p>
+<p>Yet raw generation speed cuts both ways. Without disciplined engineering guardrails, fast code generation easily introduces duplicated helpers, inconsistent validation, bypassed edge cases, and subtle regressions in neighboring features.</p>
+
+<h2>The Difference Between Prompting and Engineering</h2>
+<p>Treating an AI coding agent like a magic black box leads to messy diffs. Treating it like a fast, tireless collaborator who works best inside explicit architectural boundaries produces remarkable consistency.</p>
+<ul>
+  <li><strong>Start With Existing Patterns:</strong> Point the agent directly to existing FormRequests, base layouts, Tailwind tokens, and reusable components in your repo so it reuses your conventions rather than inventing a second style.</li>
+  <li><strong>Define Done Upfront:</strong> Specify the database schema impact, edge cases (empty states, validation errors, authorization checks), and what tests must pass before calling the change complete.</li>
+  <li><strong>Work in Vertical Slices:</strong> Deliver one end-to-end slice—route, controller, UI, and tests—verify it cleanly, and only then layer on the next enhancement.</li>
+</ul>
+
+<h2>Automated Tests as the Ultimate Truth Layer</h2>
+<p>Humans miss subtle regressions when reading hundreds of generated lines. Automated feature and unit tests do not get tired. Making tests mandatory for every generated feature turns speed into compounding confidence.</p>
+
+<pre><code># Example guardrail pipeline before committing any AI-assisted feature
+npm run build &amp;&amp; php artisan test --stop-on-failure</code></pre>
+
+<p>Focus test coverage where bugs actually hide in real apps:</p>
+<ol>
+  <li><strong>Authorization Boundaries:</strong> Confirm guests and unauthorized roles cannot reach admin or mutation endpoints.</li>
+  <li><strong>Validation &amp; Edge Inputs:</strong> Verify missing required fields, duplicate slugs, invalid uploads, and future scheduled dates behave predictably.</li>
+  <li><strong>Public Payload Contracts:</strong> Assert JSON and Blade/Inertia view props match the exact shape expected by Vue components.</li>
+</ol>
+
+<h2>Reviewing Diffs Like a Tech Lead</h2>
+<p>Before staging changes, scan the full diff critically rather than trusting green checkmarks blindly. Check for three recurring AI pitfalls:</p>
+<ul>
+  <li><strong>Duplicated Logic:</strong> Two near-identical code blocks that belong in one shared helper or looped data structure.</li>
+  <li><strong>Stale Assumptions:</strong> Hardcoded fallback strings, wrong asset paths, or skipped production builds when CSS/JS changed.</li>
+  <li><strong>Silent Side Effects:</strong> Unintended edits to shared layouts, missing database transactions around multi-table writes, or leftover debug routes.</li>
+</ul>
+
+<h2>Documenting Decisions as Code Evolves</h2>
+<p>Fast agentic iteration works smoothly across multiple sessions only when repository conventions stay explicit and accurate. Whenever you establish a non-obvious deployment constraint—such as tracking Vite build assets for shared hosting, protecting root <code>.htaccess</code> rules, or enforcing custom form dropdown wrappers—keep concise engineering notes or inline comments focused on <em>why</em> the rule exists.</p>
+<p>That small habit prevents future sessions or new teammates from accidentally reintroducing solved deployment bugs while refactoring adjacent controllers or components.</p>
+
+<blockquote>Vibe coding is at its strongest when architectural taste, clean codebase structure, and automated verification stay firmly in the developer's hands.</blockquote>
+
+<h2>Conclusion &amp; Daily Workflow Habits</h2>
+<p>With sharp specifications, strict reuse of existing repository patterns, automated builds and feature tests, and a disciplined diff review, AI agentic coding becomes sustainable engineering leverage—letting small teams ship polished, production-grade software far faster without sacrificing maintainability.</p>
+<ul>
+  <li>Keep each task scoped to one clear slice with measurable acceptance checks before generating code.</li>
+  <li>Re-run production asset builds alongside full backend test suites after every UI or controller edit.</li>
+  <li>Review the full Git diff before pushing so dead code, duplicated logic, and unintended edits never reach main.</li>
+</ul>
