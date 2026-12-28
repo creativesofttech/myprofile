@@ -1,0 +1,42 @@
+<h2>Why Large Codebases Degrade AI Output Quality</h2>
+<p>Asking an AI coding assistant to build a small standalone helper almost always works on the first try. Asking the same model to modify an established Laravel and Vue 3 application with custom form themes, repository services, SEO metadata rules, and deployment quirks often produces subtle regressions—not because the model cannot code, but because it lacks the right slice of context.</p>
+<p>When prompts include either too little architectural context (guessing method names and CSS classes) or too much irrelevant code (triggering context rot across bloated files), quality drops rapidly. Context engineering is the practice of giving agents the exact, compact map of your system they need to write idiomatic code every time.</p>
+
+<h2>Give Agents a Map Instead of Whole Files</h2>
+<p>Rather than dumping five 800-line files into a prompt, summarize module boundaries and point directly to the canonical patterns an agent must follow. On full-stack Laravel + Vue repositories, three pieces of context eliminate 90% of wasted turns:</p>
+<ul>
+  <li><strong>Data &amp; Payload Contracts:</strong> Show the exact controller array shape (such as <code>HomeController::formatProject()</code> or <code>profilePayload()</code>) so frontend Vue props never drift out of sync with PHP keys.</li>
+  <li><strong>Validation &amp; Persistence Conventions:</strong> Name the existing <code>FormRequest</code>, service class, and <code>DB::transaction()</code> patterns rather than letting the agent stuff logic into controllers.</li>
+  <li><strong>UI &amp; Asset Constraints:</strong> State explicit rules upfront—such as Tailwind utility styling, custom dropdown attributes (<code>data-custom-select</code>), tracked <code>public/build/</code> assets, and image storage conventions.</li>
+</ul>
+
+<h2>Preventing "Second-Implementation" Drift</h2>
+<p>One of the quietest forms of AI-generated tech debt is helper duplication. An agent unfamiliar with your services directory may write a brand-new GD image converter inside a controller instead of reusing your existing <code>WebpImageService</code>, or create a second icon component instead of extending <code>AppIcon.vue</code>.</p>
+
+<pre><code>// Point agents to existing shared contracts before editing
+// Reuse App\Services\WebpImageService::store() for image uploads
+// Reuse App\Services\SeoMetadataService::rules() inside FormRequests
+// Reuse resources/js/components/AppIcon.vue for vector icons</code></pre>
+
+<p>Keeping a concise list of shared primitives right inside project instruction files ensures both human contributors and AI agents extend one unified architecture rather than inventing parallel conventions.</p>
+
+<h2>Managing Multi-Step Refactors Cleanly</h2>
+<p>For larger features—like introducing scheduled publishing across models, controllers, Blade views, and seeders—structure execution into verified vertical phases instead of one sweeping mega-edit:</p>
+<ol>
+  <li><strong>Schema &amp; Domain Scopes First:</strong> Lock in database columns, fillable attributes, query scopes, and model helpers before changing UI templates.</li>
+  <li><strong>Admin &amp; Public Wiring Next:</strong> Update request validation, controller endpoints, and admin/public views against the stabilized model methods.</li>
+  <li><strong>Seeders, Builds &amp; Tests Last:</strong> Build frontend bundles, run idempotent seeders, and verify every boundary with automated feature tests.</li>
+</ol>
+
+<h2>Handling Deployment &amp; Environment Realities</h2>
+<p>Context engineering is not just about PHP and JavaScript syntax—it includes environment realities. If production runs on shared hosting with a specific PHP binary path, root <code>.htaccess</code> rewrite rules, and Git-deployed compiled Vite bundles, capture those constraints explicitly. Otherwise, an agent might ignore asset builds or overwrite critical routing files while cleaning up unrelated directories.</p>
+
+<blockquote>High-leverage AI engineering is mostly curation: compact specs, accurate file pointers, strict reuse of existing services, and fast test feedback loops.</blockquote>
+
+<h2>Practical Takeaway for Engineering Teams</h2>
+<p>Start treating context curation like designing clean APIs. Whenever a coding session hits a repeated misunderstanding—a timezone mismatch, a custom select styling nuance, or a build step—encode that rule concisely in your workspace docs so every future change lands cleanly on the first pass.</p>
+<ul>
+  <li>Document shared service entrypoints, validation helpers, and asset build commands in one concise reference file.</li>
+  <li>Keep task prompts scoped to concrete file targets and measurable runtime tests rather than vague wishes.</li>
+  <li>Review multi-file diffs early so helper duplication or bypassed safeguards get caught before merge.</li>
+</ul>

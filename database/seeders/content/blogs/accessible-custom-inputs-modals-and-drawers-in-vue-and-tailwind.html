@@ -1,0 +1,50 @@
+<h2>Why Native Browser Widgets Often Break Design Consistency</h2>
+<p>Interactive overlays—custom select menus, image lightboxes, slide-out mobile drawers, and confirmation modals—make modern web apps feel polished when implemented thoughtfully. Yet custom UI controls are also the fastest place to accidentally break keyboard navigation, mobile scrolling, or visual consistency.</p>
+<p>Native elements like browser <code>&lt;select&gt;</code> popups ignore dark-theme surfaces across Windows and macOS, while naive custom <code>&lt;div&gt;</code> replacements often trap users who press <code>Escape</code>, navigate via keyboard, or scroll behind an open modal.</p>
+
+<h2>Architecting Reliable Lightboxes and Modals with Teleport</h2>
+<p>Rendering modals deep inside nested cards invites CSS clipping from ancestor <code>overflow-hidden</code> containers and unpredictable <code>z-index</code> stacking contexts. Vue 3's built-in <code>&lt;Teleport to="body"&gt;</code> solves both issues cleanly by mounting the overlay directly at the root of <code>&lt;body&gt;</code>.</p>
+
+<pre><code>&lt;Teleport to="body"&gt;
+  &lt;div
+    v-if="open"
+    role="dialog"
+    aria-modal="true"
+    :aria-label="title"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-[#0b1224]/85 p-4 backdrop-blur-sm"
+    @click.self="emit('close')"
+  &gt;
+    &lt;!-- Modal frame --&gt;
+  &lt;/div&gt;
+&lt;/Teleport&gt;</code></pre>
+
+<p>Always restore <code>document.body.style.overflow</code> inside both the reactive watcher and <code>onBeforeUnmount()</code> so navigating away while a lightbox or mobile drawer is open never leaves the document permanently unscrollable.</p>
+
+<h2>Keyboard Shortcuts and Semantic Focus Hygiene</h2>
+<p>Every custom modal, lightbox, or dropdown needs predictable keyboard ergonomics baked in from day one:</p>
+<ul>
+  <li><strong>Semantic Triggers:</strong> Wrap clickable avatars or project thumbnails inside real <code>&lt;button type="button"&gt;</code> tags with descriptive <code>aria-label</code> text instead of adding click handlers to bare <code>&lt;div&gt;</code> or <code>&lt;img&gt;</code> nodes.</li>
+  <li><strong>Global Escape Handling:</strong> Listen for <code>Escape</code> when an overlay opens, and ensure stacked overlays (such as a mobile drawer and a lightbox) close only the topmost layer cleanly.</li>
+  <li><strong>Directional Stepping:</strong> Support <code>ArrowLeft</code> and <code>ArrowRight</code> inside multi-item project lightboxes so visitors can browse screenshots effortlessly without moving the mouse.</li>
+</ul>
+
+<h2>Replacing Native Select Menus Safely Across Forms</h2>
+<p>When building unified dark-mode admin panels, standardizing native <code>&lt;select&gt;</code> fields via a single progressive enhancement script keeps HTML forms simple (`name` attributes and standard Laravel form submission keep working) while rendering a sharp custom panel.</p>
+<ol>
+  <li>Keep the underlying <code>&lt;select&gt;</code> synchronized with the custom button and option list so existing <code>change</code> event listeners and form validation still fire naturally.</li>
+  <li>Highlight disabled/selected states clearly with high contrast and close any other open dropdown when opening a new one.</li>
+  <li>Ensure clickable caret icons sit inside the trigger button itself (or use <code>pointer-events-none</code>) so clicking the arrow always toggles the menu cleanly.</li>
+</ol>
+
+<h2>Handling Mobile Viewport Quirkiness</h2>
+<p>Fixed headers and bottom action bars on touch screens need careful spacing so floating buttons never collide with OS gesture bars or content headings. Reserve top and bottom padding explicitly on <code>&lt;main&gt;</code>, animate fixed headers with GPU transforms (<code>translate-y-0</code> vs <code>-translate-y-full</code>) on scroll thresholds, and avoid sticky positioning inside <code>overflow-hidden</code> parents.</p>
+
+<blockquote>Accessible UI is rarely extra work—using semantic buttons, Teleport, clean scroll locks, and keyboard handlers makes custom components simpler and less buggy for everyone.</blockquote>
+
+<h2>Conclusion</h2>
+<p>Pairing Vue 3 <code>&lt;Teleport&gt;</code>, semantic button triggers, defensive keyboard and scroll cleanup, and unified Tailwind tokens lets teams ship custom dropdowns, drawers, and full-page screenshot lightboxes that feel native across desktop and mobile.</p>
+<ul>
+  <li>Mount overlays via <code>&lt;Teleport to="body"&gt;</code> and guarantee scroll-lock cleanup on unmount.</li>
+  <li>Use native <code>&lt;button&gt;</code> triggers with explicit ARIA labels instead of clickable non-interactive wrappers.</li>
+  <li>Keep mobile fixed bars decoupled from ancestor <code>overflow-hidden</code> containers for smooth scroll transitions.</li>
+</ul>

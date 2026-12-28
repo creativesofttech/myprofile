@@ -1,0 +1,60 @@
+<h2>Why Slow Eloquent Queries Hide in Plain Sight</h2>
+<p>With fifty rows in a local SQLite or MySQL database, almost every Eloquent query looks instantaneous. Six months later in production—after portfolio records, analytics logs, blog posts, and relationship pivots grow—pages that seemed effortless suddenly burn hundreds of milliseconds per request loading columns and relations they never display.</p>
+<p>Fast Laravel backends rarely require exotic infrastructure. Disciplined Eloquent query shaping paired with straightforward cache-aside invalidation solves most response-time bottlenecks before you ever outgrow a single database node.</p>
+
+<h2>Prune Columns and Shape Relationships Early</h2>
+<p>By default, <code>with(['categories', 'tags'])</code> executes <code>SELECT *</code> across related tables, and missing column projections drag bulky HTML <code>content</code> columns or JSON blobs into index pages that only show titles and thumbnails.</p>
+
+<pre><code>// Index pages only need lightweight summary columns
+$recentPosts = BlogPost::query()
+    -&gt;published()
+    -&gt;select(['id', 'title', 'slug', 'intro', 'featured_image', 'published_at'])
+    -&gt;with([
+        'categories:id,name,slug',
+        'tags:id,name,slug',
+    ])
+    -&gt;orderByDesc('published_at')
+    -&gt;orderByDesc('id')
+    -&gt;take(3)
+    -&gt;get();</code></pre>
+
+<p>On listing views, always restrict eager loads to explicit foreign keys and display columns (remembering to keep primary and foreign keys in <code>select()</code> so Eloquent can stitch relations cleanly).</p>
+
+<h2>Replace Loop Counts with Database Aggregates</h2>
+<p>Calling <code>$category-&gt;posts-&gt;count()</code> inside a Blade or array loop forces Laravel to hydrate full post models just to count them. Use <code>withCount()</code> and constrained scopes so MySQL computes exact counts in one efficient pass.</p>
+<ul>
+  <li><strong>Scoped Counts:</strong> Filter <code>withCount(['posts as published_posts_count' =&gt; fn ($q) =&gt; $q-&gt;published()])</code> so counts automatically respect scheduled timestamps and drafts.</li>
+  <li><strong>Latest-of-Many Relations:</strong> Replace custom PHP sorting of child logs with <code>hasOne()-&gt;latestOfMany()</code> when rendering summary cards.</li>
+  <li><strong>Cursor Pagination for Feeds:</strong> Switch deep offset pagination (<code>OFFSET 5000</code>) on infinite logs or feeds to <code>cursorPaginate()</code> for constant-time indexed scans.</li>
+</ul>
+
+<h2>Smart Cache-Aside Keys and Clean Invalidation</h2>
+<p>Caching entire rendered payloads for public portfolio tabs or navigation summaries cuts database load dramatically—provided stale data never lingers after an admin save. Tie cache keys to version tokens or clear them deterministically inside controller updates.</p>
+
+<pre><code>$stats = Cache::remember('blog:public-summary:v1', now()-&gt;addMinutes(10), function () {
+    return [
+        'total_published' =&gt; BlogPost::query()-&gt;published()-&gt;count(),
+    ];
+});
+
+// Inside BlogPostController::store / update / destroy
+Cache::forget('blog:public-summary:v1');</code></pre>
+
+<p>Notice one critical subtlety when mixing **scheduled posts** with caching: if a post is scheduled for `11:00 PM`, a cache TTL of 24 hours without timestamp awareness would delay its appearance. Use short TTLs (or compute the exact cache expiry up to the next scheduled `published_at` timestamp!) so scheduled posts still go live on the dot.</p>
+
+<h2>Detecting Regressions Before Users Notice</h2>
+<ol>
+  <li>Enable <code>Model::preventLazyLoading(! app()-&gt;isProduction())</code> in <code>AppServiceProvider</code> so accidental N+1 queries throw immediately during local development and PHPUnit runs.</li>
+  <li>Inspect query counts on hot routes (like Home, Blog Index, and Dashboard) whenever adding new cards or widgets.</li>
+  <li>Verify composite indexes match your highest-frequency <code>WHERE ... ORDER BY ...</code> filters using MySQL <code>EXPLAIN</code>.</li>
+</ol>
+
+<blockquote>The fastest query is the one you projected cleanly, indexed properly, and cached with an invalidation strategy you can explain in two sentences.</blockquote>
+
+<h2>Conclusion</h2>
+<p>Combining strict column projection, scoped <code>withCount()</code> aggregates, lazy-loading safeguards in tests, and schedule-aware caching keeps Laravel applications crisp under real traffic without adding unnecessary operational complexity.</p>
+<ul>
+  <li>Always prune columns on listing queries and eager-loaded relations before adding cache layers.</li>
+  <li>Replace inline PHP collection counts inside Blade or loop maps with database-level aggregates.</li>
+  <li>Match cache expirations to scheduled publish timestamps so time-gated posts go live on schedule.</li>
+</ul>

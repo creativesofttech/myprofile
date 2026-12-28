@@ -1,0 +1,51 @@
+<h2>Why Webhooks Fail Differently Than Normal API Calls</h2>
+<p>Integrating payment gateways, banking sync providers like Plaid, or CRM messaging platforms shifts control of request timing outside your server. External providers routinely retry timeouts, deliver events out of chronological order, or send duplicate notifications for the same underlying state transition.</p>
+<p>If your webhook handler assumes every HTTP POST arrives once and in exact sequence, duplicate charges, overwritten statuses, or dropped updates are only a matter of time.</p>
+
+<h2>Verify Signatures and Acknowledge Immediately</h2>
+<p>Webhook endpoints must authenticate the sender cryptographically while returning an HTTP <code>2xx</code> acknowledgment quickly—usually within 2–3 seconds—before expensive downstream work runs.</p>
+
+<pre><code>public function handle(Request $request): Response
+{
+    $signature = (string) $request-&gt;header('X-Webhook-Signature', '');
+    $expected = hash_hmac('sha256', $request-&gt;getContent(), config('services.billing.webhook_secret'));
+
+    abort_unless(hash_equals($expected, $signature), 401, 'Invalid signature');
+
+    $eventId = (string) $request-&gt;input('event_id');
+    ProcessWebhookEvent::dispatch($eventId, $request-&gt;all());
+
+    return response()-&gt;noContent(202);
+}</code></pre>
+
+<p>Always hash the raw request body (<code>$request-&gt;getContent()</code>) rather than re-serialized JSON arrays, and compare digests with constant-time <code>hash_equals()</code> alongside replay-window timestamp checks.</p>
+
+<h2>Building True Idempotency into Storage</h2>
+<p>Even with queued processing, retries and duplicate deliveries happen. Store a unique provider <code>event_id</code> inside an <code>inbound_webhook_events</code> table before applying state changes, letting a database unique constraint serve as your atomic guard against concurrent duplicate deliveries.</p>
+<ul>
+  <li><strong>Unique Event Ledger:</strong> Record <code>provider</code> + <code>external_event_id</code> with a unique index; if an insert hits a duplicate-key exception for an already processed event, return cleanly without re-applying side effects.</li>
+  <li><strong>Transactional State Guards:</strong> Wrap balance updates, subscription transitions, and audit logs inside <code>DB::transaction()</code> with row-level locks (<code>lockForUpdate()</code>) where concurrent events can touch one account.</li>
+  <li><strong>Order-Safe State Checks:</strong> Never let an older delayed event overwrite a newer state—compare event timestamps or enforce monotonic status transitions.</li>
+</ul>
+
+<h2>Handling Outbound Integration Downtime</h2>
+<p>When calling third-party REST APIs synchronously or from workers, treat network unreliability as guaranteed:</p>
+<ol>
+  <li>Set explicit connection and response timeouts on every HTTP client call so slow vendor APIs never tie up PHP-FPM workers indefinitely.</li>
+  <li>Use bounded exponential backoff with jitter on queue retries for transient <code>429</code> and <code>5xx</code> failures while failing fast on deterministic <code>4xx</code> payload errors.</li>
+  <li>Run a periodic reconciliation job for financial or subscription integrations to verify local state against vendor records in case webhooks were temporarily unreachable.</li>
+</ol>
+
+<h2>Observability When Integrations Misbehave</h2>
+<p>Log sanitized event IDs, provider types, HTTP status codes, and processing durations—never raw API secrets or full sensitive customer tokens. Having a lightweight admin view or structured log trail of failed webhook events makes diagnosing customer tickets take minutes instead of hours.</p>
+<p>Combine those structured trails with automated replay tooling in your admin or CLI layer so an engineer can safely re-dispatch a fixed event ID without manually stitching database rows by hand. Including automated tests that simulate duplicate event delivery and out-of-order timestamps catches subtle race bugs long before customer funds or CRM stages are affected.</p>
+
+<blockquote>Resilient integrations do not assume perfect networks; they expect duplicates, out-of-order deliveries, and brief outages—and handle all three gracefully.</blockquote>
+
+<h2>Conclusion</h2>
+<p>By separating fast signature verification from queued idempotent workers, enforcing unique event ledgers, and backing critical flows with scheduled reconciliation, production PHP and Laravel integrations stay trustworthy under real-world network conditions.</p>
+<ul>
+  <li>Verify raw payload signatures with constant-time <code>hash_equals()</code> and respond with <code>202 Accepted</code> immediately.</li>
+  <li>Enforce database uniqueness on external event IDs inside transactions before mutating business state.</li>
+  <li>Back critical webhook pipelines with scheduled reconciliation jobs and sanitized operational audit logs.</li>
+</ul>
