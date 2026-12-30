@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import AppIcon from './AppIcon.vue';
 
 const props = defineProps({
@@ -17,9 +17,12 @@ const props = defineProps({
     },
 });
 
+const blogSectionRef = ref(null);
 const selectedCategory = ref(props.blogData?.initialCategory || 'all');
 const selectedTag = ref(props.blogData?.initialTag || '');
 const searchQuery = ref(props.blogData?.initialSearch || '');
+const perPage = 6;
+const currentPage = ref(1);
 
 const posts = computed(() => Array.isArray(props.blogData?.posts) ? props.blogData.posts : []);
 const categories = computed(() => Array.isArray(props.blogData?.categories) ? props.blogData.categories : []);
@@ -59,6 +62,65 @@ const filteredPosts = computed(() => {
     });
 });
 
+watch([selectedCategory, selectedTag, searchQuery], () => {
+    currentPage.value = 1;
+});
+
+const totalPages = computed(() => Math.max(1, Math.ceil(filteredPosts.value.length / perPage)));
+const safeCurrentPage = computed(() => Math.min(Math.max(1, currentPage.value), totalPages.value));
+
+const paginatedPosts = computed(() => {
+    const start = (safeCurrentPage.value - 1) * perPage;
+
+    return filteredPosts.value.slice(start, start + perPage);
+});
+
+const pageRangeStart = computed(() => (filteredPosts.value.length === 0 ? 0 : (safeCurrentPage.value - 1) * perPage + 1));
+const pageRangeEnd = computed(() => Math.min(safeCurrentPage.value * perPage, filteredPosts.value.length));
+
+const paginationItems = computed(() => {
+    const total = totalPages.value;
+    const current = safeCurrentPage.value;
+
+    if (total <= 7) {
+        return Array.from({ length: total }, (_, idx) => idx + 1);
+    }
+
+    const items = [1];
+    const start = Math.max(2, current - 1);
+    const end = Math.min(total - 1, current + 1);
+
+    if (start > 2) {
+        items.push('...');
+    }
+
+    for (let page = start; page <= end; page++) {
+        items.push(page);
+    }
+
+    if (end < total - 1) {
+        items.push('...');
+    }
+
+    items.push(total);
+
+    return items;
+});
+
+const goToPage = (page) => {
+    if (typeof page !== 'number') {
+        return;
+    }
+
+    const clamped = Math.min(Math.max(1, page), totalPages.value);
+    if (clamped === safeCurrentPage.value) {
+        return;
+    }
+
+    currentPage.value = clamped;
+    blogSectionRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
 const hasActiveFilter = computed(
     () => selectedCategory.value !== 'all' || selectedTag.value !== '' || searchQuery.value.trim() !== '',
 );
@@ -79,7 +141,7 @@ const pickTag = (slug) => {
 </script>
 
 <template>
-    <section class="px-4 pb-8 pt-5 sm:px-6 md:px-8 xl:px-8 xl:py-8">
+    <section ref="blogSectionRef" class="px-4 pb-8 pt-5 sm:px-6 md:px-8 xl:px-8 xl:py-8">
         <div class="flex flex-col gap-5 border-b border-[#eef1f7] pb-6 lg:flex-row lg:items-end lg:justify-between">
             <div class="flex items-center gap-4">
                 <div class="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[#f1efff] text-[#6a63ff]">
@@ -160,51 +222,109 @@ const pickTag = (slug) => {
                     </button>
                 </div>
 
-                <div v-else class="grid gap-6 md:grid-cols-2">
-                    <a
-                        v-for="post in filteredPosts"
-                        :key="post.id"
-                        :href="`/blog/${post.slug}`"
-                        class="group flex h-full flex-col overflow-hidden rounded-[22px] border border-[#eceef5] bg-white shadow-[0_8px_24px_rgba(39,52,93,0.05)] transition duration-200 hover:-translate-y-0.5 hover:border-[#cfd6ee] hover:shadow-[0_14px_30px_rgba(39,52,93,0.09)]"
-                    >
-                        <div class="relative aspect-[16/10] overflow-hidden bg-[linear-gradient(135deg,#18223d_0%,#2b3668_100%)]">
-                            <img
-                                v-if="post.featured_image_url"
-                                :src="post.featured_image_url"
-                                :alt="post.title"
-                                loading="lazy"
-                                class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                            >
-                            <div v-else class="flex h-full w-full items-center justify-center text-white/35">
-                                <AppIcon name="doc" class="h-12 w-12" />
+                <div v-else>
+                    <div class="grid gap-6 md:grid-cols-2">
+                        <a
+                            v-for="post in paginatedPosts"
+                            :key="post.id"
+                            :href="`/blog/${post.slug}`"
+                            class="group flex h-full flex-col overflow-hidden rounded-[22px] border border-[#eceef5] bg-white shadow-[0_8px_24px_rgba(39,52,93,0.05)] transition duration-200 hover:-translate-y-0.5 hover:border-[#cfd6ee] hover:shadow-[0_14px_30px_rgba(39,52,93,0.09)]"
+                        >
+                            <div class="relative aspect-[16/10] overflow-hidden bg-[linear-gradient(135deg,#18223d_0%,#2b3668_100%)]">
+                                <img
+                                    v-if="post.featured_image_url"
+                                    :src="post.featured_image_url"
+                                    :alt="post.title"
+                                    loading="lazy"
+                                    class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                                >
+                                <div v-else class="flex h-full w-full items-center justify-center text-white/35">
+                                    <AppIcon name="doc" class="h-12 w-12" />
+                                </div>
+                                <span
+                                    v-if="post.categories && post.categories.length"
+                                    class="absolute bottom-3 left-3 rounded-[8px] bg-[#5f67ff] px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm"
+                                >
+                                    {{ post.categories[0].name }}
+                                </span>
                             </div>
-                            <span
-                                v-if="post.categories && post.categories.length"
-                                class="absolute bottom-3 left-3 rounded-[8px] bg-[#5f67ff] px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm"
-                            >
-                                {{ post.categories[0].name }}
-                            </span>
-                        </div>
 
-                        <div class="flex flex-1 flex-col p-5">
-                            <h3 class="text-[18px] font-semibold leading-snug text-[#1e2944] transition group-hover:text-[#5f67ff]">
-                                {{ post.title }}
-                            </h3>
-                            <p class="mt-2 line-clamp-2 text-[14px] leading-relaxed text-[#66738f]">
-                                {{ post.intro }}
-                            </p>
-                            <div class="mt-auto flex items-center gap-4 pt-4 text-[12px] text-[#7b87a1]">
-                                <span class="inline-flex items-center gap-1.5">
-                                    <AppIcon name="calendar" class="h-3.5 w-3.5" />
-                                    <span>{{ post.published_date }}</span>
-                                </span>
-                                <span class="inline-flex items-center gap-1.5">
-                                    <AppIcon name="clock" class="h-3.5 w-3.5" />
-                                    <span>{{ post.read_minutes }} min read</span>
-                                </span>
+                            <div class="flex flex-1 flex-col p-5">
+                                <h3 class="text-[18px] font-semibold leading-snug text-[#1e2944] transition group-hover:text-[#5f67ff]">
+                                    {{ post.title }}
+                                </h3>
+                                <p class="mt-2 line-clamp-2 text-[14px] leading-relaxed text-[#66738f]">
+                                    {{ post.intro }}
+                                </p>
+                                <div class="mt-auto flex items-center gap-4 pt-4 text-[12px] text-[#7b87a1]">
+                                    <span class="inline-flex items-center gap-1.5">
+                                        <AppIcon name="calendar" class="h-3.5 w-3.5" />
+                                        <span>{{ post.published_date }}</span>
+                                    </span>
+                                    <span class="inline-flex items-center gap-1.5">
+                                        <AppIcon name="clock" class="h-3.5 w-3.5" />
+                                        <span>{{ post.read_minutes }} min read</span>
+                                    </span>
+                                </div>
                             </div>
+                        </a>
+                    </div>
+
+                    <nav
+                        v-if="totalPages > 1"
+                        aria-label="Blog pagination"
+                        class="mt-8 flex flex-col items-center justify-between gap-4 border-t border-[#eef1f7] pt-6 sm:flex-row"
+                    >
+                        <p class="text-[13px] text-[#66738f]">
+                            Showing <span class="font-semibold text-[#1f2a44]">{{ pageRangeStart }}–{{ pageRangeEnd }}</span> of
+                            <span class="font-semibold text-[#1f2a44]">{{ filteredPosts.length }}</span> articles
+                        </p>
+
+                        <div class="flex flex-wrap items-center justify-center gap-1.5">
+                            <button
+                                type="button"
+                                :disabled="safeCurrentPage <= 1"
+                                @click="goToPage(safeCurrentPage - 1)"
+                                class="inline-flex h-9 items-center gap-1.5 rounded-[11px] border border-[#e4e8f3] bg-white px-3 text-[13px] font-medium text-[#4b587c] transition hover:border-[#5f67ff]/50 hover:text-[#5f67ff] disabled:cursor-not-allowed disabled:opacity-45"
+                            >
+                                <AppIcon name="arrow-left" class="h-3.5 w-3.5" />
+                                <span>Prev</span>
+                            </button>
+
+                            <template v-for="(item, idx) in paginationItems" :key="`page-${idx}-${item}`">
+                                <span
+                                    v-if="item === '...'"
+                                    class="inline-flex h-9 min-w-[32px] items-center justify-center text-[13px] text-[#8c96ad]"
+                                >
+                                    ...
+                                </span>
+                                <button
+                                    v-else
+                                    type="button"
+                                    :aria-current="item === safeCurrentPage ? 'page' : undefined"
+                                    @click="goToPage(item)"
+                                    :class="[
+                                        'inline-flex h-9 min-w-[36px] items-center justify-center rounded-[11px] border px-2.5 text-[13px] font-semibold transition',
+                                        item === safeCurrentPage
+                                            ? 'border-[#5f67ff] bg-[#5f67ff] text-white shadow-[0_8px_18px_rgba(95,103,255,0.22)]'
+                                            : 'border-[#e4e8f3] bg-white text-[#4b587c] hover:border-[#5f67ff]/50 hover:text-[#5f67ff]',
+                                    ]"
+                                >
+                                    {{ item }}
+                                </button>
+                            </template>
+
+                            <button
+                                type="button"
+                                :disabled="safeCurrentPage >= totalPages"
+                                @click="goToPage(safeCurrentPage + 1)"
+                                class="inline-flex h-9 items-center gap-1.5 rounded-[11px] border border-[#e4e8f3] bg-white px-3 text-[13px] font-medium text-[#4b587c] transition hover:border-[#5f67ff]/50 hover:text-[#5f67ff] disabled:cursor-not-allowed disabled:opacity-45"
+                            >
+                                <span>Next</span>
+                                <AppIcon name="arrow-right" class="h-3.5 w-3.5" />
+                            </button>
                         </div>
-                    </a>
+                    </nav>
                 </div>
             </div>
 
