@@ -80,7 +80,7 @@ const applyPreviewScroll = (event, active) => {
         >
             <div
                 v-if="variant === 'desktop'"
-                class="rounded-[16px] border border-[#e9edf7] bg-white p-2 shadow-[0_4px_18px_rgba(39,52,93,0.04)]"
+                class="self-start rounded-[16px] border border-[#e9edf7] bg-white p-2 shadow-[0_4px_18px_rgba(39,52,93,0.04)]"
                 @pointerenter="applyPreviewScroll($event, true)"
                 @pointerleave="applyPreviewScroll($event, false)"
             >
@@ -168,9 +168,9 @@ const applyPreviewScroll = (event, active) => {
                 </div>
             </div>
 
-            <div :class="variant === 'grid' ? 'pt-4' : variant === 'desktop' ? 'pt-1' : 'pt-4 sm:pt-1'">
-                <div class="flex items-start justify-between gap-3">
-                    <h3 class="text-[22px] font-semibold text-[#202b46]">
+            <div :class="variant === 'grid' ? 'pt-4' : variant === 'desktop' ? 'pt-0.5' : 'pt-4 sm:pt-1'">
+                <div class="flex items-start justify-between gap-2.5">
+                    <h3 :class="variant === 'desktop' ? 'text-[18px] leading-[1.3]' : 'text-[22px]'" class="font-semibold text-[#202b46]">
                         <a
                             v-if="project.url"
                             :href="project.url"
