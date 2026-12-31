@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import AppIcon from './AppIcon.vue';
 import PaginationBar from './PaginationBar.vue';
 
@@ -22,7 +22,8 @@ const selectedSocialFormat = ref('All');
 const selectedSnippetCategory = ref('All');
 const searchQuery = ref('');
 const copiedId = ref(null);
-const expandedDetails = ref({});
+const promptCopied = ref(false);
+const activePromptModal = ref(null);
 const socialPerPage = 6;
 const snippetPerPage = 4;
 const socialPage = ref(1);
@@ -128,11 +129,89 @@ const goToSnippetPage = (page) => {
     snippetsSectionRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
-const toggleDetails = (key) => {
-    expandedDetails.value = {
-        ...expandedDetails.value,
-        [key]: !expandedDetails.value[key],
+const openSocialPromptModal = (post) => {
+    promptCopied.value = false;
+    activePromptModal.value = {
+        kind: 'social',
+        badge: post.post_type || 'Social Creative',
+        title: post.title,
+        subtitle: [post.client_name, post.handle].filter(Boolean).join(' · '),
+        caption: post.caption || '',
+        prompt: post.prompt_used || '',
+        tools: Array.isArray(post.tools_used) ? post.tools_used : [],
+        url: post.instagram_url || '',
+        urlLabel: 'View on Instagram ↗',
     };
+};
+
+const openSnippetPromptModal = (snippet) => {
+    promptCopied.value = false;
+    activePromptModal.value = {
+        kind: 'snippet',
+        badge: [snippet.category, snippet.language ? String(snippet.language).toUpperCase() : ''].filter(Boolean).join(' · '),
+        title: snippet.title,
+        subtitle: snippet.summary || '',
+        caption: '',
+        prompt: snippet.prompt_used || '',
+        tools: [],
+        url: snippet.related_blog_slug ? `/blog/${snippet.related_blog_slug}` : '',
+        urlLabel: 'Read Deep-Dive ->',
+    };
+};
+
+const closePromptModal = () => {
+    activePromptModal.value = null;
+    promptCopied.value = false;
+};
+
+const onPromptModalKeyDown = (event) => {
+    if (event.key === 'Escape' && activePromptModal.value) {
+        event.preventDefault();
+        closePromptModal();
+    }
+};
+
+let previousBodyOverflow = '';
+
+watch(activePromptModal, (modal) => {
+    if (typeof document === 'undefined' || typeof window === 'undefined') {
+        return;
+    }
+
+    if (modal) {
+        previousBodyOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        window.addEventListener('keydown', onPromptModalKeyDown);
+    } else {
+        document.body.style.overflow = previousBodyOverflow;
+        window.removeEventListener('keydown', onPromptModalKeyDown);
+    }
+});
+
+onBeforeUnmount(() => {
+    if (typeof document !== 'undefined') {
+        document.body.style.overflow = previousBodyOverflow;
+    }
+    if (typeof window !== 'undefined') {
+        window.removeEventListener('keydown', onPromptModalKeyDown);
+    }
+});
+
+const copyModalPrompt = async () => {
+    const promptText = activePromptModal.value?.prompt;
+    if (!promptText || typeof navigator === 'undefined') {
+        return;
+    }
+
+    try {
+        await navigator.clipboard.writeText(promptText);
+        promptCopied.value = true;
+        window.setTimeout(() => {
+            promptCopied.value = false;
+        }, 2000);
+    } catch {
+        // Clipboard permission denied; leave state unchanged cleanly.
+    }
 };
 
 const copySnippet = async (snippet) => {
@@ -276,9 +355,7 @@ const copySnippet = async (snippet) => {
                     </button>
 
                     <div class="flex flex-1 flex-col p-5">
-                        <div class="flex items-start justify-between gap-2">
-                            <h4 class="text-[17px] font-semibold leading-snug text-[#1e2944]">{{ post.title }}</h4>
-                        </div>
+                        <h4 class="line-clamp-2 min-h-[46px] text-[17px] font-semibold leading-[1.35] text-[#1e2944]">{{ post.title }}</h4>
 
                         <div class="mt-2 flex flex-wrap items-center gap-2 text-[13px]">
                             <span class="font-medium text-[#4b587c]">{{ post.client_name }}</span>
@@ -297,7 +374,7 @@ const copySnippet = async (snippet) => {
                             {{ post.caption }}
                         </p>
 
-                        <div v-if="post.tools_used && post.tools_used.length" class="mt-3 flex flex-wrap gap-1.5">
+                        <div v-if="post.tools_used && post.tools_used.length" class="mt-3 mb-4 flex flex-wrap gap-1.5">
                             <span
                                 v-for="tool in post.tools_used"
                                 :key="tool"
@@ -306,20 +383,16 @@ const copySnippet = async (snippet) => {
                                 {{ tool }}
                             </span>
                         </div>
+                        <div v-else class="mb-4"></div>
 
-                        <div v-if="expandedDetails[`social-${post.id}`] && post.prompt_used" class="mt-3 rounded-[12px] border border-[#e6eaf6] bg-[#f8faff] p-3 text-[12.5px] leading-relaxed text-[#4b587c]">
-                            <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#5f67ff]">Prompt &amp; Workflow</p>
-                            <p class="mt-1">{{ post.prompt_used }}</p>
-                        </div>
-
-                        <div class="mt-auto flex items-center justify-between gap-2 border-t border-[#f0f2f8] pt-3.5 text-[13px] mt-4">
+                        <div class="mt-auto flex items-center justify-between gap-2 border-t border-[#f0f2f8] pt-3.5 text-[13px]">
                             <button
                                 v-if="post.prompt_used"
                                 type="button"
-                                @click="toggleDetails(`social-${post.id}`)"
-                                class="font-medium text-[#52607d] transition hover:text-[#5f67ff]"
+                                @click="openSocialPromptModal(post)"
+                                class="rounded-md px-1 py-0.5 font-medium text-[#52607d] transition hover:text-[#5f67ff] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5f67ff]/45"
                             >
-                                {{ expandedDetails[`social-${post.id}`] ? 'Hide Prompt' : 'Prompt Notes' }}
+                                Prompt Notes
                             </button>
                             <span v-else></span>
 
@@ -405,19 +478,14 @@ const copySnippet = async (snippet) => {
                         <pre class="max-h-[260px] overflow-x-auto overflow-y-auto p-4 font-mono text-[12.5px] leading-relaxed text-[#e2e8f0]"><code>{{ snippet.code }}</code></pre>
                     </div>
 
-                    <div v-if="expandedDetails[`snippet-${snippet.id}`] && snippet.prompt_used" class="mt-3 rounded-[12px] border border-[#e6eaf6] bg-[#f8faff] p-3 text-[12.5px] leading-relaxed text-[#4b587c]">
-                        <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#5f67ff]">Prompt Used</p>
-                        <p class="mt-1">{{ snippet.prompt_used }}</p>
-                    </div>
-
                     <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
                         <button
                             v-if="snippet.prompt_used"
                             type="button"
-                            @click="toggleDetails(`snippet-${snippet.id}`)"
-                            class="font-medium text-[#52607d] transition hover:text-[#5f67ff]"
+                            @click="openSnippetPromptModal(snippet)"
+                            class="rounded-md px-1 py-0.5 font-medium text-[#52607d] transition hover:text-[#5f67ff] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5f67ff]/45"
                         >
-                            {{ expandedDetails[`snippet-${snippet.id}`] ? 'Hide Prompt Used' : 'View Prompt Used' }}
+                            View Prompt Used
                         </button>
                         <span v-else></span>
 
@@ -455,5 +523,107 @@ const copySnippet = async (snippet) => {
                 Let's Collaborate
             </a>
         </div>
+
+        <Teleport to="body">
+            <Transition
+                enter-active-class="transition duration-200 ease-out"
+                enter-from-class="opacity-0"
+                enter-to-class="opacity-100"
+                leave-active-class="transition duration-150 ease-in"
+                leave-from-class="opacity-100"
+                leave-to-class="opacity-0"
+            >
+                <div
+                    v-if="activePromptModal"
+                    role="dialog"
+                    aria-modal="true"
+                    :aria-label="activePromptModal.title"
+                    class="fixed inset-0 z-50 flex items-center justify-center bg-[#0b1224]/80 p-4 backdrop-blur-sm"
+                    @click.self="closePromptModal"
+                >
+                    <div class="relative flex max-h-[88vh] w-full max-w-[640px] flex-col overflow-hidden rounded-[22px] border border-white/15 bg-[#121b33] text-white shadow-[0_28px_80px_rgba(0,0,0,0.6)]">
+                        <div class="flex items-start justify-between gap-4 border-b border-white/10 bg-[#16213d] px-5 py-4 sm:px-6">
+                            <div class="min-w-0 flex-1">
+                                <span v-if="activePromptModal.badge" class="inline-flex rounded-full border border-indigo-400/30 bg-indigo-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-200">
+                                    {{ activePromptModal.badge }}
+                                </span>
+                                <h3 class="mt-2 text-[18px] font-bold leading-snug text-white">
+                                    {{ activePromptModal.title }}
+                                </h3>
+                                <p v-if="activePromptModal.subtitle" class="mt-1 text-[13px] text-slate-300">
+                                    {{ activePromptModal.subtitle }}
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                aria-label="Close prompt popup"
+                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8e95ff]"
+                                @click="closePromptModal"
+                            >
+                                <AppIcon name="close" class="h-4 w-4" />
+                            </button>
+                        </div>
+
+                        <div class="space-y-4 overflow-y-auto px-5 py-5 sm:px-6">
+                            <div v-if="activePromptModal.caption" class="rounded-[14px] border border-white/10 bg-white/[0.04] p-4">
+                                <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#a5b0ff]">Caption / Hook</p>
+                                <p class="mt-1.5 whitespace-pre-line text-[14px] leading-relaxed text-slate-200">
+                                    {{ activePromptModal.caption }}
+                                </p>
+                            </div>
+
+                            <div class="rounded-[14px] border border-indigo-400/20 bg-[#0d1528] p-4">
+                                <div class="flex items-center justify-between gap-3">
+                                    <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#a5b0ff]">
+                                        {{ activePromptModal.kind === 'social' ? 'Prompt & Workflow Notes' : 'Prompt Pattern Used' }}
+                                    </p>
+                                    <button
+                                        type="button"
+                                        @click="copyModalPrompt"
+                                        class="inline-flex h-7 items-center rounded-[8px] border border-white/15 bg-white/10 px-2.5 text-[11px] font-semibold text-white transition hover:bg-white/20"
+                                    >
+                                        {{ promptCopied ? 'Copied!' : 'Copy Prompt' }}
+                                    </button>
+                                </div>
+                                <p class="mt-2.5 whitespace-pre-line text-[14px] leading-relaxed text-slate-100">
+                                    {{ activePromptModal.prompt }}
+                                </p>
+                            </div>
+
+                            <div v-if="activePromptModal.tools && activePromptModal.tools.length" class="flex flex-wrap gap-2">
+                                <span
+                                    v-for="tool in activePromptModal.tools"
+                                    :key="tool"
+                                    class="rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-[12px] font-medium text-slate-200"
+                                >
+                                    {{ tool }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-3 border-t border-white/10 bg-[#16213d] px-5 py-3.5 sm:px-6">
+                            <a
+                                v-if="activePromptModal.url"
+                                :href="activePromptModal.url"
+                                :target="activePromptModal.kind === 'social' ? '_blank' : undefined"
+                                :rel="activePromptModal.kind === 'social' ? 'noopener noreferrer' : undefined"
+                                class="text-[13px] font-semibold text-[#9aa4ff] transition hover:underline"
+                            >
+                                {{ activePromptModal.urlLabel }}
+                            </a>
+                            <span v-else></span>
+
+                            <button
+                                type="button"
+                                @click="closePromptModal"
+                                class="inline-flex h-9 items-center justify-center rounded-[10px] border border-white/15 bg-white/10 px-4 text-[13px] font-medium text-white transition hover:bg-white/20"
+                            >
+                                Close
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </Transition>
+        </Teleport>
     </section>
 </template>
