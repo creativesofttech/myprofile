@@ -28,6 +28,7 @@ if (appRoot) {
         education: Array.isArray(portfolioPayload.education) ? portfolioPayload.education : [],
         blogData: portfolioPayload.blogData || null,
         blogPostData: portfolioPayload.blogPostData || null,
+        aiStudioData: portfolioPayload.aiStudioData || null,
         analyticsViewToken: portfolioPayload.analyticsViewToken || null,
     }).mount('#app');
 }

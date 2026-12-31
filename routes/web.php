@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AiCodeSnippetController;
+use App\Http\Controllers\AiSocialPostController;
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
@@ -21,6 +23,7 @@ Route::get('/', [HomeController::class, 'about'])->name('home');
 Route::get('/experience', [HomeController::class, 'experience'])->name('experience');
 Route::get('/education', [HomeController::class, 'education'])->name('education');
 Route::get('/projects', [HomeController::class, 'projects'])->name('projects');
+Route::get('/ai-studio', [HomeController::class, 'aiStudio'])->name('ai-studio');
 Route::get('/blog', [HomeController::class, 'blog'])->name('blog.index');
 Route::get('/blog/{slug}', [HomeController::class, 'blogPost'])->name('blog.show');
 Route::get('/contact', [HomeController::class, 'contact'])->name('contact');
@@ -149,6 +152,32 @@ Route::middleware('auth')->group(function () {
     Route::delete('/admin/blog-tags/{id}', [BlogTagController::class, 'destroy'])
         ->whereNumber('id')
         ->name('admin.blog-tags.destroy');
+
+    Route::get('/admin/ai-social-posts', [AiSocialPostController::class, 'index'])
+        ->name('admin.ai-social-posts.index');
+    Route::get('/admin/ai-social-posts/create', [AiSocialPostController::class, 'create'])
+        ->name('admin.ai-social-posts.create');
+    Route::post('/admin/ai-social-posts', [AiSocialPostController::class, 'store'])
+        ->name('admin.ai-social-posts.store');
+    Route::get('/admin/ai-social-posts/{aiSocialPost}/edit', [AiSocialPostController::class, 'edit'])
+        ->name('admin.ai-social-posts.edit');
+    Route::put('/admin/ai-social-posts/{aiSocialPost}', [AiSocialPostController::class, 'update'])
+        ->name('admin.ai-social-posts.update');
+    Route::delete('/admin/ai-social-posts/{aiSocialPost}', [AiSocialPostController::class, 'destroy'])
+        ->name('admin.ai-social-posts.destroy');
+
+    Route::get('/admin/ai-code-snippets', [AiCodeSnippetController::class, 'index'])
+        ->name('admin.ai-code-snippets.index');
+    Route::get('/admin/ai-code-snippets/create', [AiCodeSnippetController::class, 'create'])
+        ->name('admin.ai-code-snippets.create');
+    Route::post('/admin/ai-code-snippets', [AiCodeSnippetController::class, 'store'])
+        ->name('admin.ai-code-snippets.store');
+    Route::get('/admin/ai-code-snippets/{aiCodeSnippet}/edit', [AiCodeSnippetController::class, 'edit'])
+        ->name('admin.ai-code-snippets.edit');
+    Route::put('/admin/ai-code-snippets/{aiCodeSnippet}', [AiCodeSnippetController::class, 'update'])
+        ->name('admin.ai-code-snippets.update');
+    Route::delete('/admin/ai-code-snippets/{aiCodeSnippet}', [AiCodeSnippetController::class, 'destroy'])
+        ->name('admin.ai-code-snippets.destroy');
 
     Route::get('/admin/seo', [PageSeoController::class, 'edit'])
         ->name('admin.seo.edit');

@@ -268,6 +268,12 @@ class SeoMetadataService
                 'keywords' => "{$fullName} Projects, Laravel Projects, Custom CRM, Vue.js Applications, Nuxt.js, Headless WordPress, Fintech Integrations, REST API Portfolio",
                 'canonical' => route('projects'),
             ],
+            'ai-studio' => [
+                'title' => "AI Studio — {$fullName} | Client Creatives & AI Dev Snippets",
+                'description' => "Explore AI-generated Instagram creatives for real brands alongside copyable Laravel, Vue.js, Node.js, and structured prompt engineering snippets by {$fullName}.",
+                'keywords' => "{$fullName} AI Studio, AI Social Media Creatives, Instagram AI Posts, AI Code Snippets, Prompt Engineering, Vibe Coding, Laravel AI Workflows",
+                'canonical' => route('ai-studio'),
+            ],
             'blog' => [
                 'title' => "Blog — {$fullName} | Full Stack, Laravel & AI Insights",
                 'description' => $this->blogDescription($fullName, $context['categories'] ?? []),

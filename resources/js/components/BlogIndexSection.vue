@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import AppIcon from './AppIcon.vue';
+import PaginationBar from './PaginationBar.vue';
 
 const props = defineProps({
     blogData: {
@@ -75,49 +76,8 @@ const paginatedPosts = computed(() => {
     return filteredPosts.value.slice(start, start + perPage);
 });
 
-const pageRangeStart = computed(() => (filteredPosts.value.length === 0 ? 0 : (safeCurrentPage.value - 1) * perPage + 1));
-const pageRangeEnd = computed(() => Math.min(safeCurrentPage.value * perPage, filteredPosts.value.length));
-
-const paginationItems = computed(() => {
-    const total = totalPages.value;
-    const current = safeCurrentPage.value;
-
-    if (total <= 7) {
-        return Array.from({ length: total }, (_, idx) => idx + 1);
-    }
-
-    const items = [1];
-    const start = Math.max(2, current - 1);
-    const end = Math.min(total - 1, current + 1);
-
-    if (start > 2) {
-        items.push('...');
-    }
-
-    for (let page = start; page <= end; page++) {
-        items.push(page);
-    }
-
-    if (end < total - 1) {
-        items.push('...');
-    }
-
-    items.push(total);
-
-    return items;
-});
-
 const goToPage = (page) => {
-    if (typeof page !== 'number') {
-        return;
-    }
-
-    const clamped = Math.min(Math.max(1, page), totalPages.value);
-    if (clamped === safeCurrentPage.value) {
-        return;
-    }
-
-    currentPage.value = clamped;
+    currentPage.value = page;
     blogSectionRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
@@ -270,61 +230,14 @@ const pickTag = (slug) => {
                         </a>
                     </div>
 
-                    <nav
-                        v-if="totalPages > 1"
+                    <PaginationBar
+                        :total-items="filteredPosts.length"
+                        :per-page="perPage"
+                        :current-page="safeCurrentPage"
+                        item-label="articles"
                         aria-label="Blog pagination"
-                        class="mt-8 flex flex-col items-center justify-between gap-4 border-t border-[#eef1f7] pt-6 sm:flex-row"
-                    >
-                        <p class="text-[13px] text-[#66738f]">
-                            Showing <span class="font-semibold text-[#1f2a44]">{{ pageRangeStart }}–{{ pageRangeEnd }}</span> of
-                            <span class="font-semibold text-[#1f2a44]">{{ filteredPosts.length }}</span> articles
-                        </p>
-
-                        <div class="flex flex-wrap items-center justify-center gap-1.5">
-                            <button
-                                type="button"
-                                :disabled="safeCurrentPage <= 1"
-                                @click="goToPage(safeCurrentPage - 1)"
-                                class="inline-flex h-9 items-center gap-1.5 rounded-[11px] border border-[#e4e8f3] bg-white px-3 text-[13px] font-medium text-[#4b587c] transition hover:border-[#5f67ff]/50 hover:text-[#5f67ff] disabled:cursor-not-allowed disabled:opacity-45"
-                            >
-                                <AppIcon name="arrow-left" class="h-3.5 w-3.5" />
-                                <span>Prev</span>
-                            </button>
-
-                            <template v-for="(item, idx) in paginationItems" :key="`page-${idx}-${item}`">
-                                <span
-                                    v-if="item === '...'"
-                                    class="inline-flex h-9 min-w-[32px] items-center justify-center text-[13px] text-[#8c96ad]"
-                                >
-                                    ...
-                                </span>
-                                <button
-                                    v-else
-                                    type="button"
-                                    :aria-current="item === safeCurrentPage ? 'page' : undefined"
-                                    @click="goToPage(item)"
-                                    :class="[
-                                        'inline-flex h-9 min-w-[36px] items-center justify-center rounded-[11px] border px-2.5 text-[13px] font-semibold transition',
-                                        item === safeCurrentPage
-                                            ? 'border-[#5f67ff] bg-[#5f67ff] text-white shadow-[0_8px_18px_rgba(95,103,255,0.22)]'
-                                            : 'border-[#e4e8f3] bg-white text-[#4b587c] hover:border-[#5f67ff]/50 hover:text-[#5f67ff]',
-                                    ]"
-                                >
-                                    {{ item }}
-                                </button>
-                            </template>
-
-                            <button
-                                type="button"
-                                :disabled="safeCurrentPage >= totalPages"
-                                @click="goToPage(safeCurrentPage + 1)"
-                                class="inline-flex h-9 items-center gap-1.5 rounded-[11px] border border-[#e4e8f3] bg-white px-3 text-[13px] font-medium text-[#4b587c] transition hover:border-[#5f67ff]/50 hover:text-[#5f67ff] disabled:cursor-not-allowed disabled:opacity-45"
-                            >
-                                <span>Next</span>
-                                <AppIcon name="arrow-right" class="h-3.5 w-3.5" />
-                            </button>
-                        </div>
-                    </nav>
+                        @update:current-page="goToPage"
+                    />
                 </div>
             </div>
 

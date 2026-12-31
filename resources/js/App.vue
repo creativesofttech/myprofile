@@ -1,5 +1,6 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import AiStudioSection from './components/AiStudioSection.vue';
 import AppIcon from './components/AppIcon.vue';
 import BlogIndexSection from './components/BlogIndexSection.vue';
 import BlogPostSection from './components/BlogPostSection.vue';
@@ -61,6 +62,10 @@ const props = defineProps({
         type: Object,
         default: null,
     },
+    aiStudioData: {
+        type: Object,
+        default: null,
+    },
     analyticsViewToken: {
         type: String,
         default: null,
@@ -72,6 +77,7 @@ const navItems = [
     { key: 'experience', label: 'Experience', href: '/experience', icon: 'briefcase' },
     { key: 'education', label: 'Education', href: '/education', icon: 'school' },
     { key: 'projects', label: 'Projects', href: '/projects', icon: 'folder' },
+    { key: 'ai-studio', label: 'AI Studio', href: '/ai-studio', icon: 'sparkles' },
     { key: 'blog', label: 'Blog', href: '/blog', icon: 'doc' },
     { key: 'contact', label: 'Contact', href: '/contact', icon: 'mail' },
 ];
@@ -249,6 +255,19 @@ const openProjectLightbox = (project, list = []) => {
     );
 
     applyProjectToLightbox(project, previewable, idx >= 0 ? idx : 0);
+};
+
+const openAiCreativeLightbox = (post, list = []) => {
+    const mapPost = (item) => ({
+        id: item.id,
+        title: item.title,
+        client: [item.handle, item.client_name].filter(Boolean).join(' · '),
+        category: item.post_type,
+        featured_image_url: item.image_url,
+        url: item.instagram_url,
+    });
+
+    openProjectLightbox(mapPost(post), (list || []).map(mapPost));
 };
 
 const openAvatarLightbox = () => {
@@ -497,7 +516,7 @@ onBeforeUnmount(() => {
 
                 <header class="hidden border-b border-[#eceef5] px-8 py-5 xl:block">
                     <div class="flex items-center justify-between gap-4">
-                        <nav class="flex flex-wrap items-center gap-7 2xl:gap-9 text-[15px]">
+                        <nav class="flex flex-wrap items-center gap-5 2xl:gap-7 text-[14px] 2xl:text-[15px]">
                             <a
                                 v-for="item in navItems"
                                 :key="item.key"
@@ -767,6 +786,12 @@ onBeforeUnmount(() => {
                 <BlogIndexSection v-else-if="currentPage === 'blog'" :blog-data="blogData || {}" />
 
                 <BlogPostSection v-else-if="currentPage === 'blog-post'" :blog-post-data="blogPostData || {}" :profile="profile" />
+
+                <AiStudioSection
+                    v-else-if="currentPage === 'ai-studio'"
+                    :ai-studio-data="aiStudioData || {}"
+                    @preview="openAiCreativeLightbox"
+                />
 
                 <ContactSection v-else-if="currentPage === 'contact'" :profile="profile" :socials="socials" />
             </main>

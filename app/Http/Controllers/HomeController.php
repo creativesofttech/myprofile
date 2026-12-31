@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AiCodeSnippet;
+use App\Models\AiSocialPost;
 use App\Models\BlogCategory;
 use App\Models\BlogPost;
 use App\Models\BlogTag;
@@ -122,6 +124,78 @@ class HomeController extends Controller
             'projectCategories' => $projectCategories,
             'seoContext' => [
                 'projectTitles' => array_values(array_unique(array_filter(array_column($projects, 'title')))),
+            ],
+        ]);
+    }
+
+    public function aiStudio(Request $request): View
+    {
+        $socialPosts = AiSocialPost::query()
+            ->active()
+            ->orderByDesc('is_featured')
+            ->orderBy('sort_order')
+            ->latest()
+            ->get()
+            ->map(fn (AiSocialPost $post): array => [
+                'id' => $post->id,
+                'title' => $post->title,
+                'client_name' => $post->client_name,
+                'instagram_username' => $post->instagram_username,
+                'handle' => $post->formattedHandle(),
+                'instagram_url' => $post->instagram_url,
+                'post_type' => $post->post_type,
+                'image_url' => $post->image_url,
+                'caption' => $post->caption,
+                'prompt_used' => $post->prompt_used,
+                'tools_used' => $post->tools_used ?? [],
+                'is_featured' => (bool) $post->is_featured,
+            ])
+            ->values()
+            ->all();
+
+        $rawSnippets = AiCodeSnippet::query()
+            ->active()
+            ->orderByDesc('is_featured')
+            ->orderBy('sort_order')
+            ->latest()
+            ->get();
+
+        $candidateSlugs = $rawSnippets
+            ->pluck('related_blog_slug')
+            ->filter()
+            ->unique()
+            ->values();
+
+        $liveBlogSlugs = $candidateSlugs->isNotEmpty()
+            ? BlogPost::query()
+                ->published()
+                ->whereIn('slug', $candidateSlugs)
+                ->pluck('slug')
+                ->flip()
+            : collect();
+
+        $snippets = $rawSnippets
+            ->map(fn (AiCodeSnippet $snippet): array => [
+                'id' => $snippet->id,
+                'title' => $snippet->title,
+                'slug' => $snippet->slug,
+                'category' => $snippet->category,
+                'language' => $snippet->language,
+                'summary' => $snippet->summary,
+                'code' => $snippet->code,
+                'prompt_used' => $snippet->prompt_used,
+                'related_blog_slug' => $snippet->related_blog_slug && $liveBlogSlugs->has($snippet->related_blog_slug)
+                    ? $snippet->related_blog_slug
+                    : null,
+                'is_featured' => (bool) $snippet->is_featured,
+            ])
+            ->values()
+            ->all();
+
+        return $this->renderPage($request, 'ai-studio', 'AI Studio — Rukhumuddin Profile', [
+            'aiStudioData' => [
+                'socialPosts' => $socialPosts,
+                'snippets' => $snippets,
             ],
         ]);
     }
@@ -286,6 +360,7 @@ class HomeController extends Controller
             'education' => [],
             'blogData' => null,
             'blogPostData' => null,
+            'aiStudioData' => null,
         ], $data);
 
         return view('welcome', [

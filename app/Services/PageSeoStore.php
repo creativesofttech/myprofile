@@ -13,6 +13,7 @@ class PageSeoStore
         'experience' => ['label' => 'Experience', 'path' => '/experience'],
         'education' => ['label' => 'Education', 'path' => '/education'],
         'projects' => ['label' => 'Projects', 'path' => '/projects'],
+        'ai-studio' => ['label' => 'AI Studio', 'path' => '/ai-studio'],
         'blog' => ['label' => 'Blog Listing', 'path' => '/blog'],
         'contact' => ['label' => 'Contact', 'path' => '/contact'],
     ];

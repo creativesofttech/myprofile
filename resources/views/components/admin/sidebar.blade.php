@@ -23,6 +23,15 @@
                 ['key' => 'blog-tags', 'label' => 'Tags', 'href' => route('admin.blog-tags.index')],
             ],
         ],
+        [
+            'key' => 'ai-studio',
+            'label' => 'AI Studio',
+            'icon' => 'spark',
+            'children' => [
+                ['key' => 'ai-social-posts', 'label' => 'Social Creatives', 'href' => route('admin.ai-social-posts.index')],
+                ['key' => 'ai-code-snippets', 'label' => 'Dev Snippets', 'href' => route('admin.ai-code-snippets.index')],
+            ],
+        ],
         ['key' => 'settings', 'label' => 'SEO Settings', 'icon' => 'settings', 'href' => route('admin.seo.edit')],
     ];
 
